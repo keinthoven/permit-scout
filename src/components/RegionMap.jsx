@@ -3,10 +3,10 @@ import { useEffect, useMemo } from 'react'
 import 'leaflet/dist/leaflet.css'
 import shapes from '../wildernessShapes.json'
 import { areaUrgency } from './AreaCard'
+import { TODAY_STYLES } from '../bookableToday'
 import { URGENCY_STYLES } from '../bookingCalculator'
 
-function styleFor(urgency, isVisible) {
-  const color = URGENCY_STYLES[urgency]?.mapFill || URGENCY_STYLES.none.mapFill
+function styleFor(color, isVisible) {
   if (!isVisible) {
     return {
       color: '#9ca3af',
@@ -58,15 +58,21 @@ function FitBounds({ visibleIds }) {
   return null
 }
 
-export default function RegionMap({ areas, filteredAreas, tripDate, onRegionClick }) {
+export default function RegionMap({ areas, filteredAreas, tripDate, todayByArea, onRegionClick }) {
   const filteredIds = useMemo(
     () => new Set(filteredAreas.map((a) => a.id)),
     [filteredAreas],
   )
   const visibleIds = useMemo(() => filteredAreas.map((a) => a.id), [filteredAreas])
 
-  // Build a stable key so GeoJSON re-renders when filters or trip date change
-  const geoJsonKey = `${[...filteredIds].sort().join(',')}|${tripDate || ''}`
+  // Matches the cards: urgency for a trip date, otherwise what's bookable today
+  const colorFor = (area) =>
+    tripDate
+      ? URGENCY_STYLES[areaUrgency(area, tripDate)].mapFill
+      : TODAY_STYLES[todayByArea[area.id].best.status].mapFill
+
+  // Build a stable key so GeoJSON re-renders when filters, trip date or colors change
+  const geoJsonKey = `${[...filteredIds].sort().join(',')}|${tripDate || areas.map(colorFor).join()}`
 
   // Layer-by-layer style + interactivity
   const onEachFeature = (feature, layer) => {
@@ -87,8 +93,7 @@ export default function RegionMap({ areas, filteredAreas, tripDate, onRegionClic
       },
       mouseout: (e) => {
         const isVisible = filteredIds.has(id)
-        const u = areaUrgency(area, tripDate)
-        e.target.setStyle(styleFor(u, isVisible))
+        e.target.setStyle(styleFor(colorFor(area), isVisible))
       },
     })
   }
@@ -117,10 +122,7 @@ export default function RegionMap({ areas, filteredAreas, tripDate, onRegionClic
   const styleFn = (feature) => {
     const id = feature.properties.areaId
     const area = areas.find((a) => a.id === id)
-    if (!area) return styleFor('none', false)
-    const isVisible = filteredIds.has(id)
-    const u = areaUrgency(area, tripDate)
-    return styleFor(u, isVisible)
+    return styleFor(area && colorFor(area), Boolean(area) && filteredIds.has(id))
   }
 
   return (

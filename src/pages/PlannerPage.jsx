@@ -1,11 +1,33 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import { AREAS } from '../areas'
 import AreaCard, { areaUrgency, URGENCY_RANK } from '../components/AreaCard'
+import {
+  TODAY_STATUSES,
+  TODAY_STYLES,
+  bookableTodayByArea,
+  compareToday,
+} from '../bookableToday'
 import { localToday } from '../bookingCalculator'
 import PlannerFilters from '../components/PlannerFilters'
 import RegionMap from '../components/RegionMap'
 
+// The current time, refreshed when the hour changes. Permits open and close on
+// the hour, so a tab left open stays right.
+function useCurrentHour() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const hourOf = (d) => Math.floor(d.getTime() / 3600000)
+    const timer = setInterval(() => {
+      setNow((prev) => (hourOf(new Date()) === hourOf(prev) ? prev : new Date()))
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [])
+  return now
+}
+
 export default function PlannerPage() {
+  const now = useCurrentHour()
+  const [sortBy, setSortBy] = useState('today')
   const [tripDate, setTripDate] = useState('')
   const [search, setSearch] = useState('')
   const [stateFilter, setStateFilter] = useState('')
@@ -21,8 +43,10 @@ export default function PlannerPage() {
     setTimeout(() => setHighlightedAreaId((curr) => (curr === areaId ? null : curr)), 2200)
   }, [])
 
-  const today = localToday()
+  const today = localToday(now)
+  const todayByArea = useMemo(() => bookableTodayByArea(AREAS, now), [now])
 
+  // Kept apart from sorting, because the map re-centers when this list changes
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
     return AREAS.filter((area) => {
@@ -36,14 +60,23 @@ export default function PlannerPage() {
         if (!haystack.includes(q)) return false
       }
       return true
-    }).sort((a, b) => {
-      // Sort by most-urgent sub-location first when a trip date is set
-      const ua = areaUrgency(a, tripDate)
-      const ub = areaUrgency(b, tripDate)
-      if (URGENCY_RANK[ua] !== URGENCY_RANK[ub]) return URGENCY_RANK[ua] - URGENCY_RANK[ub]
-      return a.name.localeCompare(b.name)
     })
-  }, [search, stateFilter, regionFilter, permitTypeFilter, tripDate])
+  }, [search, stateFilter, regionFilter, permitTypeFilter])
+
+  const sorted = useMemo(() => {
+    const byName = (a, b) => a.name.localeCompare(b.name)
+    if (tripDate) {
+      // Most urgent sub-location first
+      const rank = Object.fromEntries(
+        filtered.map((a) => [a.id, URGENCY_RANK[areaUrgency(a, tripDate)]])
+      )
+      return [...filtered].sort((a, b) => rank[a.id] - rank[b.id] || byName(a, b))
+    }
+    if (sortBy === 'name') return [...filtered].sort(byName)
+    return [...filtered].sort(
+      (a, b) => compareToday(todayByArea[a.id].best, todayByArea[b.id].best) || byName(a, b)
+    )
+  }, [filtered, tripDate, sortBy, todayByArea])
 
   const activeFilterCount =
     [stateFilter, regionFilter, permitTypeFilter, search].filter(Boolean).length
@@ -61,7 +94,7 @@ export default function PlannerPage() {
       <div className="mb-5">
         <h2 className="text-2xl font-semibold text-stone-800">Trip Planner</h2>
         <p className="text-stone-500 mt-1 max-w-2xl text-sm">
-          Pick a trip date and see exactly when each permit becomes bookable.
+          See what you can book today, or pick a trip date to see when its permits open.
         </p>
       </div>
 
@@ -70,7 +103,7 @@ export default function PlannerPage() {
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
           <div className="flex-1">
             <label className="block text-[11px] font-semibold uppercase tracking-wide text-emerald-700 mb-1.5">
-              Target trip date
+              Target trip date (optional)
             </label>
             <input
               type="date"
@@ -122,6 +155,7 @@ export default function PlannerPage() {
           areas={AREAS}
           filteredAreas={filtered}
           tripDate={tripDate}
+          todayByArea={todayByArea}
           onRegionClick={handleRegionClick}
         />
         <p className="mt-2 text-xs text-stone-400 text-center">
@@ -130,7 +164,7 @@ export default function PlannerPage() {
       </div>
 
       {/* Results header */}
-      <div className="mt-6 mb-4 flex items-center justify-between">
+      <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="text-sm text-stone-500">
           Showing <span className="font-semibold text-stone-700">{filtered.length}</span> of{' '}
           {AREAS.length} areas
@@ -148,6 +182,19 @@ export default function PlannerPage() {
           >
             Clear filters
           </button>
+        )}
+        {!tripDate && (
+          <label className="sm:ml-auto flex items-center gap-2 text-sm text-stone-500">
+            Sort by
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="h-[36px] px-2 text-sm text-stone-700 border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+            >
+              <option value="today">Bookable today first</option>
+              <option value="name">Name (A to Z)</option>
+            </select>
+          </label>
         )}
       </div>
 
@@ -197,36 +244,47 @@ export default function PlannerPage() {
             ))}
           </div>
 
-          {/* Urgency — booking rows + map polygons */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-stone-500 font-medium w-32 shrink-0">
-              Booking urgency
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-rose-200 text-rose-900">
-              Act now (≤ 7 days)
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-amber-200 text-amber-900">
-              Soon (≤ 30 days)
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-sky-200 text-sky-900">
-              Later
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-200 text-emerald-900">
-              Open now
-            </span>
-            {!tripDate && (
-              <span className="text-stone-400 italic ml-1">
-                — set a trip date to see all of them
+          {/* Status, or urgency for a trip date — booking rows + map polygons */}
+          {tripDate ? (
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-stone-500 font-medium w-32 shrink-0">
+                Booking urgency
               </span>
-            )}
-          </div>
+              <span className="px-2 py-0.5 rounded-full font-semibold bg-rose-200 text-rose-900">
+                Act now (≤ 7 days)
+              </span>
+              <span className="px-2 py-0.5 rounded-full font-semibold bg-amber-200 text-amber-900">
+                Soon (≤ 30 days)
+              </span>
+              <span className="px-2 py-0.5 rounded-full font-semibold bg-sky-200 text-sky-900">
+                Later
+              </span>
+              <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-200 text-emerald-900">
+                Open now
+              </span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-stone-500 font-medium w-32 shrink-0">
+                Booking today
+              </span>
+              {TODAY_STATUSES.map((status) => (
+                <span
+                  key={status}
+                  className={`px-2 py-0.5 rounded-full font-semibold ${TODAY_STYLES[status].badge}`}
+                >
+                  {TODAY_STYLES[status].label}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Area grid */}
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((area) => (
+          {sorted.map((area) => (
             <div
               key={area.id}
               id={`area-card-${area.id}`}
@@ -236,7 +294,7 @@ export default function PlannerPage() {
                   : ''
               }`}
             >
-              <AreaCard area={area} tripDate={tripDate} />
+              <AreaCard area={area} tripDate={tripDate} today={todayByArea[area.id]} />
             </div>
           ))}
         </div>

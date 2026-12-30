@@ -1,6 +1,7 @@
-// Turns the shared release rules into what a Trip Planner card shows:
+// Turns the shared release rules into what a Trip Planner card shows for a trip
+// date. Without one, cards use bookableToday.js instead.
 //   status:    'open-now' | 'upcoming' | 'today' | 'lottery-open' | 'closed' |
-//              'off-season' | 'walk-up' | 'no-trip-date' | 'unknown'
+//              'off-season' | 'walk-up' | 'unknown'
 //   label:     main line, e.g. "Opens Fri, Jan 15, 2027 at 7 AM PT"
 //   details:   smaller lines under it
 //   daysUntil: days to the next date to act on, or null
@@ -33,44 +34,18 @@ function result(status, label, details = [], days = null) {
   }
 }
 
-// Without a trip date, a once-a-year release still has one next date: the one
-// for the current or upcoming season.
-function nextSeasonDate(rule, now) {
-  if (rule.type !== 'annual' && rule.type !== 'annual-lottery') return null
-  const today = localToday(now)
-  const thisYear = `${today.slice(0, 4)}-${rule.season.end}`
-  return today <= thisYear ? thisYear : `${Number(today.slice(0, 4)) + 1}-${rule.season.end}`
-}
-
-const GENERAL_RULE = {
-  'months-ahead': (r) => `Opens ${r.months} months ahead`,
-  'days-ahead': (r) => `Opens ${r.days} days ahead`,
-  'weekly-lottery': () => 'Weekly lottery, about 24 weeks ahead',
-  'monthly-lottery': () => 'Monthly lottery, about 4 months ahead',
-  batches: () => 'Released in batches through the year',
-}
-
-export function computeBooking(sub, tripDate = '', now = new Date()) {
+export function computeBooking(sub, tripDate, now = new Date()) {
   if (sub.walkUp) return result('walk-up', sub.walkUp.label, [sub.walkUp.detail])
 
   const rule = RELEASE_RULES[sub.rule]
-  const entryDate = tripDate || nextSeasonDate(rule, now)
-  if (!entryDate) {
-    return result('no-trip-date', GENERAL_RULE[rule.type](rule), [
-      'Set a trip date to see when to book.',
-      rule.note,
-    ])
-  }
-
-  const release = getRelease(sub.rule, entryDate, now)
+  const release = getRelease(sub.rule, tripDate, now)
   if (!release || release.phase === 'off-season') {
     return result('off-season', 'Outside the booking season', [
       rule.offSeason || rule.offSeasonNote || 'Check the listing for how permits work on this date.',
     ])
   }
 
-  // A later-batch date only means something for a specific trip.
-  const later = tripDate ? release.later : null
+  const { later } = release
   if (release.phase === 'released') {
     return result('open-now', 'On sale now', ['Popular dates may be sold out.', later, rule.note])
   }

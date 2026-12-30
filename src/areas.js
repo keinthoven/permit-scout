@@ -7,7 +7,7 @@
 // Each subLocation has one of:
 //   rule    key into RELEASE_RULES in releaseRules.js, which holds every
 //           booking date and hour. Don't repeat those here.
-//   walkUp  { label, detail } for permits with nothing to book ahead
+//   walkUp  { label, detail, unconfirmed? } for permits with nothing to book ahead
 //
 // permitType (for top-level filtering): 'quota' | 'lottery' | 'self-issue'
 
@@ -524,6 +524,7 @@ export const AREAS = [
         walkUp: {
           label: 'No advance booking found',
           detail: "The current permit rules aren't confirmed. Check with the forest before you go.",
+          unconfirmed: true,
         },
       },
     ],
@@ -642,6 +643,7 @@ export const AREAS = [
         walkUp: {
           label: 'No advance booking found',
           detail: "The current permit rules aren't confirmed. Check with the forest before you go.",
+          unconfirmed: true,
         },
       },
     ],
