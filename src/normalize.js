@@ -14,6 +14,8 @@
 //                    (only for presets with `walkUp`)
 //   'closed'       — Recreation.gov marks the entry point as closed
 //   'no-data'      — availability not reported (legacy /api/permits backend)
+//   'failed'       — the request for this campsite failed (RMNP), so its
+//                    availability is unknown
 //
 // quotaUnit:
 //   'entries' — total/remaining are daily entry slots for groups (Yosemite,
@@ -176,8 +178,7 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
     let status, remaining, total, releaseDate
 
     if (!payload) {
-      // Either the call failed or no quota maps exist for this division.
-      status = 'no-data'
+      status = 'failed'
       remaining = null
       total = null
       releaseDate = null

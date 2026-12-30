@@ -9,7 +9,9 @@ import {
   getFacilityMedia,
   getYosemiteContent,
   getYosemiteAvailability,
+  getPermitItineraryContent,
   getPermitItineraryAvailability,
+  NOT_RESPONDING,
 } from '../api'
 import { getPreset } from '../presets'
 import { normalizeRecgov, normalizeYosemite, normalizeRmnp } from '../normalize'
@@ -65,7 +67,7 @@ export default function PermitCheckerPage() {
         })
         setActivePermitId(permitId)
       } else if (preset?.apiType === 'permititinerary') {
-        const content = await getYosemiteContent(permitId)
+        const content = await getPermitItineraryContent(permitId)
         if (!content) {
           setError('Permit not found. Double-check your permit ID.')
           return
@@ -81,17 +83,21 @@ export default function PermitCheckerPage() {
           selectedDate
         )
 
-        const anyData = Object.values(perDivision).some((v) => v !== null)
+        if (!Object.values(perDivision).some(Boolean)) {
+          setError(NOT_RESPONDING)
+          return
+        }
 
         setResults({
           date: selectedDate,
-          ...applyRelease(anyData ? normalizeRmnp(content, perDivision, selectedDate) : [], permitId, selectedDate),
+          ...applyRelease(normalizeRmnp(content, perDivision, selectedDate), permitId, selectedDate),
           permitName: content.name,
           media: (preset.images || []).map((url) => ({ url })),
           mapImage: preset.mapImage || null,
           mapEmbed: preset.mapEmbed || null,
           showFilters: true,
-          accessible: anyData,
+          accessible: true,
+          source: { permitId, content, perDivision }, // for retrying failed campsites
         })
         setActivePermitId(permitId)
       } else {
@@ -135,6 +141,27 @@ export default function PermitCheckerPage() {
     }
   }, [permitInput, selectedDate])
 
+  const handleRetryFailed = useCallback(async () => {
+    const { source, date } = results
+    const { permitId, content, perDivision } = source
+    const pending = { ...results, retrying: true }
+    setResults(pending)
+
+    const failedIds = Object.keys(perDivision).filter((id) => !perDivision[id])
+    const merged = {
+      ...perDivision,
+      ...(await getPermitItineraryAvailability(permitId, failedIds, date)),
+    }
+
+    const updated = {
+      ...results,
+      ...applyRelease(normalizeRmnp(content, merged, date), permitId, date),
+      source: { permitId, content, perDivision: merged },
+    }
+    // Drop the answer if a new search has replaced these results.
+    setResults((current) => (current === pending ? updated : current))
+  }, [results])
+
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <SearchPanel
@@ -173,6 +200,8 @@ export default function PermitCheckerPage() {
           mapImage={results.mapImage}
           mapEmbed={results.mapEmbed}
           showFilters={results.showFilters}
+          retrying={!!results.retrying}
+          onRetryFailed={handleRetryFailed}
         />
       )}
 
