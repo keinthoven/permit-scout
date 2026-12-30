@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import { AREAS } from '../areas'
+import { AREAS, REGIONS } from '../areas'
 import AreaCard, { areaUrgency, URGENCY_RANK } from '../components/AreaCard'
 import {
   TODAY_STATUSES,
@@ -27,7 +27,7 @@ function useCurrentHour() {
 
 export default function PlannerPage() {
   const now = useCurrentHour()
-  const [sortBy, setSortBy] = useState('today')
+  const [sortBy, setSortBy] = useState('booking')
   const [tripDate, setTripDate] = useState('')
   const [search, setSearch] = useState('')
   const [stateFilter, setStateFilter] = useState('')
@@ -63,19 +63,24 @@ export default function PlannerPage() {
     })
   }, [search, stateFilter, regionFilter, permitTypeFilter])
 
-  const sorted = useMemo(() => {
+  // Cards in display order, as one untitled group or one group per region
+  const groups = useMemo(() => {
     const byName = (a, b) => a.name.localeCompare(b.name)
-    if (tripDate) {
-      // Most urgent sub-location first
-      const rank = Object.fromEntries(
-        filtered.map((a) => [a.id, URGENCY_RANK[areaUrgency(a, tripDate)]])
-      )
-      return [...filtered].sort((a, b) => rank[a.id] - rank[b.id] || byName(a, b))
-    }
-    if (sortBy === 'name') return [...filtered].sort(byName)
-    return [...filtered].sort(
-      (a, b) => compareToday(todayByArea[a.id].best, todayByArea[b.id].best) || byName(a, b)
-    )
+    // Most urgent sub-location first for a trip date, otherwise bookable today first
+    const rank =
+      tripDate &&
+      Object.fromEntries(filtered.map((a) => [a.id, URGENCY_RANK[areaUrgency(a, tripDate)]]))
+    const byBooking = (a, b) =>
+      (rank
+        ? rank[a.id] - rank[b.id]
+        : compareToday(todayByArea[a.id].best, todayByArea[b.id].best)) || byName(a, b)
+
+    const sorted = [...filtered].sort(sortBy === 'name' ? byName : byBooking)
+    if (sortBy !== 'region') return [{ title: '', areas: sorted }]
+    return REGIONS.map((region) => ({
+      title: region,
+      areas: sorted.filter((a) => a.region === region),
+    })).filter((g) => g.areas.length > 0)
   }, [filtered, tripDate, sortBy, todayByArea])
 
   const activeFilterCount =
@@ -133,7 +138,7 @@ export default function PlannerPage() {
                 year: 'numeric',
               })}
             </span>
-            . Sorted by urgency.
+            .
           </p>
         )}
       </div>
@@ -183,19 +188,20 @@ export default function PlannerPage() {
             Clear filters
           </button>
         )}
-        {!tripDate && (
-          <label className="sm:ml-auto flex items-center gap-2 text-sm text-stone-500">
-            Sort by
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="h-[36px] px-2 text-sm text-stone-700 border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-            >
-              <option value="today">Bookable today first</option>
-              <option value="name">Name (A to Z)</option>
-            </select>
-          </label>
-        )}
+        <label className="sm:ml-auto flex items-center gap-2 text-sm text-stone-500">
+          Sort by
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="h-[36px] px-2 text-sm text-stone-700 border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+          >
+            <option value="booking">
+              {tripDate ? 'Most urgent first' : 'Bookable today first'}
+            </option>
+            <option value="region">Region</option>
+            <option value="name">Name (A to Z)</option>
+          </select>
+        </label>
       </div>
 
       {/* Color legend */}
@@ -283,19 +289,33 @@ export default function PlannerPage() {
 
       {/* Area grid */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {sorted.map((area) => (
-            <div
-              key={area.id}
-              id={`area-card-${area.id}`}
-              className={`scroll-mt-6 transition-all duration-500 ${
-                highlightedAreaId === area.id
-                  ? 'ring-4 ring-emerald-300 ring-offset-2 rounded-2xl'
-                  : ''
-              }`}
-            >
-              <AreaCard area={area} tripDate={tripDate} today={todayByArea[area.id]} />
-            </div>
+        <div className="flex flex-col gap-8">
+          {groups.map(({ title, areas }) => (
+            <section key={title}>
+              {title && (
+                <h3 className="mb-3 text-lg font-semibold text-stone-800">
+                  {title}{' '}
+                  <span className="text-sm font-normal text-stone-500">
+                    {areas.length} {areas.length === 1 ? 'area' : 'areas'}
+                  </span>
+                </h3>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {areas.map((area) => (
+                  <div
+                    key={area.id}
+                    id={`area-card-${area.id}`}
+                    className={`scroll-mt-6 transition-all duration-500 ${
+                      highlightedAreaId === area.id
+                        ? 'ring-4 ring-emerald-300 ring-offset-2 rounded-2xl'
+                        : ''
+                    }`}
+                  >
+                    <AreaCard area={area} tripDate={tripDate} today={todayByArea[area.id]} />
+                  </div>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : (
