@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 
-// Sort rank: available for group → limited → full → not-released → no data.
+// Sort rank: available for group → limited → walk-up → full → not-released →
+// closed or no data.
 function rankZone(zone, groupSize) {
-  if (zone.status === 'no-quota' || zone.status === 'no-data') return 4
-  if (zone.status === 'not-released') return 3
-  if (zone.remaining === 0) return 2
+  if (zone.status === 'no-quota' || zone.status === 'no-data' || zone.status === 'closed') return 5
+  if (zone.status === 'not-released') return 4
+  if (zone.status === 'walk-up') return 2
+  if (zone.remaining === 0) return 3
   if (zone.remaining !== null && zone.remaining < groupSize) return 1
   return 0
 }

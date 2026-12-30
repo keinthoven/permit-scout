@@ -25,6 +25,18 @@ function Badge({ zone, groupSize }) {
         Unavailable
       </span>
     )
+  if (status === 'closed')
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold bg-stone-200 text-stone-600 rounded-full">
+        Closed
+      </span>
+    )
+  if (status === 'walk-up')
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold bg-violet-100 text-violet-800 rounded-full whitespace-nowrap">
+        Walk-up only
+      </span>
+    )
   if (zone.lotteryOpen)
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-amber-200 text-amber-900 rounded-full">
@@ -66,6 +78,7 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const {
     name,
     description,
+    notice,
     remaining,
     total,
     unlimited,
@@ -83,8 +96,11 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const isUnavailable = status === 'no-quota'
   const isNotReleased = status === 'not-released'
   const isFull = status === 'open' && remaining === 0
-  const isDimmed = isUnavailable || isFull
-  const isBookable = lotteryOpen || (!isUnavailable && !isNotReleased && !isFull)
+  const isWalkUp = status === 'walk-up'
+  const isClosed = status === 'closed'
+  const isDimmed = isUnavailable || isFull || isClosed
+  const isBookable =
+    lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed)
 
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
@@ -93,6 +109,8 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
 
   let ctaLabel = 'Book on Recreation.gov →'
   if (isUnavailable) ctaLabel = 'No quota reported'
+  else if (isClosed) ctaLabel = 'Closed'
+  else if (isWalkUp) ctaLabel = 'Walk-up permits only'
   else if (lotteryOpen) ctaLabel = 'Apply for the lottery →'
   else if (isNotReleased) ctaLabel = releaseLabel
   else if (isFull) ctaLabel = 'Sold Out'
@@ -125,8 +143,10 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
 
       {/* Body */}
       <div className="p-4 flex-1 flex flex-col gap-3">
+        {notice && <p className="text-amber-700 text-xs leading-relaxed">{notice}</p>}
+
         {description && (
-          <p className="text-stone-400 text-xs leading-relaxed line-clamp-2">{description}</p>
+          <p className="text-stone-500 text-xs leading-relaxed">{description}</p>
         )}
 
         {capacityLabel && (

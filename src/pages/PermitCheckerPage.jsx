@@ -55,7 +55,7 @@ export default function PermitCheckerPage() {
 
         setResults({
           date: selectedDate,
-          ...applyRelease(availability ? normalizeYosemite(content, availability, selectedDate) : [], permitId, selectedDate),
+          ...applyRelease(availability ? normalizeYosemite(content, availability, selectedDate, preset.walkUp) : [], permitId, selectedDate),
           permitName: content.name,
           media: (preset.images || []).map((url) => ({ url })),
           mapImage: preset.mapImage || null,
