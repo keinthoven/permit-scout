@@ -25,6 +25,12 @@ function Badge({ zone, groupSize }) {
         Unavailable
       </span>
     )
+  if (zone.lotteryOpen)
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold bg-amber-200 text-amber-900 rounded-full">
+        Lottery open
+      </span>
+    )
   if (status === 'not-released')
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-sky-100 text-sky-700 rounded-full">
@@ -65,6 +71,8 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
     unlimited,
     status,
     releaseDate,
+    releaseLabel: ruleLabel,
+    lotteryOpen,
     quotaUnit,
     capacityLabel,
   } = zone
@@ -76,14 +84,17 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const isNotReleased = status === 'not-released'
   const isFull = status === 'open' && remaining === 0
   const isDimmed = isUnavailable || isFull
-  const isBookable = !isUnavailable && !isNotReleased && !isFull
+  const isBookable = lotteryOpen || (!isUnavailable && !isNotReleased && !isFull)
 
-  const releaseLabel = formatReleaseDate(releaseDate)
+  const apiDate = formatReleaseDate(releaseDate)
+  // From the release rules when they apply, otherwise from Recreation.gov.
+  const releaseLabel = ruleLabel || (apiDate ? `Releases ${apiDate}` : 'Not yet released')
   const bookingUrl = `https://www.recreation.gov/permits/${permitId}/registration/detailed-availability?type=permit&date=${selectedDate}`
 
   let ctaLabel = 'Book on Recreation.gov →'
-  if (isUnavailable) ctaLabel = 'No quota on this date'
-  else if (isNotReleased) ctaLabel = releaseLabel ? `Releases ${releaseLabel}` : 'Not yet released'
+  if (isUnavailable) ctaLabel = 'No quota reported'
+  else if (lotteryOpen) ctaLabel = 'Apply for the lottery →'
+  else if (isNotReleased) ctaLabel = releaseLabel
   else if (isFull) ctaLabel = 'Sold Out'
 
   return (
@@ -128,7 +139,7 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
             <div>
               <p className="text-xs text-stone-400 uppercase tracking-wide">Remaining quota</p>
               <p className="text-sm font-semibold text-sky-700">
-                Releases {releaseLabel || 'soon'}
+                {releaseLabel}
               </p>
             </div>
           ) : (

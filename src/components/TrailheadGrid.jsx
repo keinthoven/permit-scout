@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
+import ReleaseBanner from './ReleaseBanner'
 
 // Sort rank: available for group → limited → full → not-released → no data.
 function rankZone(zone, groupSize) {
@@ -12,6 +13,7 @@ function rankZone(zone, groupSize) {
 
 export default function TrailheadGrid({
   zones,
+  release,
   permitName,
   facilityMedia,
   selectedDate,
@@ -60,6 +62,7 @@ export default function TrailheadGrid({
     (isSites ? z.remaining > 0 : z.remaining >= groupSize)
   ).length
   const totalZones = zones.length
+  const notOnSale = release != null && release.phase !== 'released'
   const noun = isSites
     ? 'campsites'
     : showFilters
@@ -87,12 +90,20 @@ export default function TrailheadGrid({
           </p>
         </div>
         <div className="text-left sm:text-right">
-          <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
-          <span className="text-stone-500 text-sm">
-            {' '}of {totalZones} {noun} {availabilityLabel}
-          </span>
+          {notOnSale ? (
+            <span className="text-lg font-semibold text-sky-700">{release.shortLabel}</span>
+          ) : (
+            <>
+              <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
+              <span className="text-stone-500 text-sm">
+                {' '}of {totalZones} {noun} {availabilityLabel}
+              </span>
+            </>
+          )}
         </div>
       </div>
+
+      {release && <ReleaseBanner release={release} permitId={permitId} />}
 
       {/* Search (entry-point heavy permits only) */}
       {showFilters && (
@@ -144,9 +155,17 @@ export default function TrailheadGrid({
       ) : available.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
           <p className="text-4xl mb-3">📅</p>
-          <p className="text-lg font-medium">No {noun} are open for this date.</p>
+          <p className="text-lg font-medium">No quota is reported for this date.</p>
           <p className="text-sm mt-1 max-w-md mx-auto">
-            Permits release 24 weeks to 3 days before the entry date. Try a date at least 3 days out.
+            It may be outside the permit season, or not released yet.{' '}
+            <a
+              href={`https://www.recreation.gov/permits/${permitId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-green-700 hover:underline"
+            >
+              Check the listing on Recreation.gov
+            </a>
           </p>
         </div>
       ) : isSites ? (
@@ -205,7 +224,7 @@ export default function TrailheadGrid({
       )}
 
       {/* Unavailable entry points — hidden behind a toggle */}
-      {showFilters && unavailable.length > 0 && (
+      {unavailable.length > 0 && (
         <div className="mt-8">
           <button
             onClick={() => setShowUnavailable((v) => !v)}
