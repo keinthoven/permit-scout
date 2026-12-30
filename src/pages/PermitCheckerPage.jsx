@@ -103,9 +103,17 @@ export default function PermitCheckerPage() {
         ])
 
         const hasZones = divisions?.map && Object.keys(divisions.map).length > 0
-        if (!details && !hasZones && !availability) {
-          setError('Permit not found. Double-check your permit ID.')
-          return
+        if (!hasZones && !availability) {
+          // The permit may exist on one of Recreation.gov's newer systems.
+          const content = await getYosemiteContent(permitId)
+          if (content) {
+            setResults({ accessible: false, unsupported: true, permitId, permitName: content.name })
+            return
+          }
+          if (!details) {
+            setError('Permit not found. Double-check your permit ID.')
+            return
+          }
         }
 
         setResults({
@@ -168,7 +176,24 @@ export default function PermitCheckerPage() {
         />
       )}
 
-      {results && !loading && !results.accessible && (
+      {results && !loading && results.unsupported && (
+        <div className="mt-20 text-center text-stone-400">
+          <p className="text-4xl mb-3">🏕️</p>
+          <p className="font-medium text-stone-500">
+            Permit Scout can't read availability for {results.permitName || 'this permit'} yet.
+          </p>
+          <a
+            href={`https://www.recreation.gov/permits/${results.permitId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-2 text-sm font-medium text-green-700 hover:underline"
+          >
+            Check the listing on Recreation.gov →
+          </a>
+        </div>
+      )}
+
+      {results && !loading && !results.accessible && !results.unsupported && (
         <div className="mt-20 text-center text-stone-400">
           <p className="text-4xl mb-3">🔒</p>
           <p className="font-medium text-stone-500">Availability data is not accessible for this permit.</p>

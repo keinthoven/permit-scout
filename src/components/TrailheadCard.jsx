@@ -89,7 +89,11 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
   const releaseLabel = ruleLabel || (apiDate ? `Releases ${apiDate}` : 'Not yet released')
-  const bookingUrl = `https://www.recreation.gov/permits/${permitId}/registration/detailed-availability?type=permit&date=${selectedDate}`
+  const listingUrl = `https://www.recreation.gov/permits/${permitId}`
+  // Lottery sign-up is on the listing page, not the availability table.
+  const ctaUrl = lotteryOpen
+    ? listingUrl
+    : `${listingUrl}/registration/detailed-availability?type=permit&date=${selectedDate}`
 
   let ctaLabel = 'Book on Recreation.gov →'
   if (isUnavailable) ctaLabel = 'No quota reported'
@@ -177,7 +181,7 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
         {/* CTA */}
         <div className="mt-auto pt-1">
           <a
-            href={bookingUrl}
+            href={ctaUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={`block w-full text-center py-2.5 rounded-xl text-sm font-semibold transition-colors ${
