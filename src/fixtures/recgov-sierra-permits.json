@@ -1,0 +1,379 @@
+{
+ "capturedAt": "2026-12-29 PT",
+ "seki": {
+  "content": {
+   "divisions": {
+    "44585701": {
+     "name": "Lewis Creek",
+     "code": "",
+     "description": "<p>Provides entry into the wilderness via Lewis Creek or Hotel Creek Trails.\u00a0Those starting from the Deer Cove Trail (Sequoia National Forest) and planning to travel through Sequoia and Kings Canyon National Parks can obtain a permit for this entry point.</p>\n<p>Access to Grizzly Lakes, Kennedy Lakes, and Kennedy Canyon. The Lewis Creek drainage showcases recent fire ecology. The trail is hot and strenuously steep with few people. Plan to start early in the day.  <strong>The trail through Kennedy Canyon is faint and should be treated as a cross-country route.\u00a0</strong></p>\n<p>Permits issued at Roads End Contact Station.</p>\n<p>Parking at Lewis Creek or Hotel Creek Trailhead.</p>\n<p>25 person daily quota; 20 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585703": {
+     "name": "Woods Creek",
+     "code": "",
+     "description": "<p>Provides entry into the wilderness via the Woods Creek Trail.\u00a0</p>\n<p>This is the entry point to start the popular Rae Lakes Loop in the easier clockwise direction. Provides access to the John Muir and Pacific Crest Trails at Woods Creek Crossing. A popular trail with many people at any given time.\u00a0</p>\n<p>Permits issued at Roads End Contact Station.</p>\n<p>Parking at Roads End.</p>\n<p>25 person daily quota; 20 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585704": {
+     "name": "Bubbs Creek",
+     "code": "",
+     "description": "<p>Provides entry into wilderness via Bubbs Creek.\u00a0</p>\n<p>This is the entry point to start the popular Rae Lakes Loop in the more strenuous counter-clockwise direction. Provides access to East Lake and the John Muir and Pacific Crest Trails at Vidette Meadow. Popular trail with many people at any given time. Dramatic and diverse. Steep and strenuous to Sphinx Creek, then steady and moderate climb.\u00a0</p>\n<p>Permits issued at Roads End Contact Station.</p>\n<p>Parking at Roads End.</p>\n<p>25 person daily quota; 20 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585705": {
+     "name": "Redwood Canyon",
+     "code": "",
+     "description": "<p><strong>** Closed due to fire until further notice **</strong></p>\n<p>Entry into wilderness via Redwood Saddle Trailhead, including the Redwood Canyon, Hart Tree, and Sugar Bowl Trails.\u00a0</p>\n<p>Relatively easy trail through one of the largest sequoia groves. Two 6.5-mile loops can be combined.\u00a0</p>\n<p>Permits issued at Kings Canyon Visitor Center.</p>\n<p>Parking at Redwood Saddle. The dirt/gravel Redwood Saddle Road may be impassible in the early season.</p>\n<p>15 person daily quota; 10 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585709": {
+     "name": "Lakes Trail",
+     "code": "",
+     "description": "<p>Provides entry into the wilderness via Wolverton Trailhead and the Lakes Trail to Pear and Emerald Lakes. Daily entry is limited by destination quotas for each lake basin.</p>\n<p>Moderately strenuous. Forests and glacier carved subalpine lake basins. The Watchtower Trail is not recommended when snowy, wet, or icy conditions exist. This is a popular area with high overnight and day use visitation.\u00a0</p>\n<p>Permits issued at the Lodgepole Visitor Center.</p>\n<p>Parking at Wolverton.</p>\n<p>Up to 25 person daily quota limited by occupancy at Pear and Emerald Lake basins with a maximum occupancy of 15 persons at either lake; no reservations are available.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585711": {
+     "name": "High Sierra Trail",
+     "code": "",
+     "description": "<p>Provides entry into the wilderness via the High Sierra Trail starting from either Crescent Meadow or Wolverton.\u00a0</p>\n<p>The High Sierra Trail is a dramatic trans-Sierra route that crosses the Great Western Divide, drops to the Kern Canyon, and ultimately leads to Mount Whitney. Due its popularity, expect to see many people.</p>\n<p>Permits issued at the Lodgepole Visitor Center.</p>\n<p>Parking available at Crescent Meadow or Wolverton.</p>\n<p>30 person daily quota; 20 reservable.</p>\n<p>Bearpaw High Sierra Camp guests are exempt from entry quota and fee if staying overnight at the camp only; obtain a walk-up permit. The quota and fees apply if camping elsewhere.\u00a0</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585726": {
+     "name": "Colony Mill East",
+     "code": "",
+     "description": "<p><strong>** Closed due to fire until further notice **</strong></p>\n<p>Provides entry into the wilderness from the east end of the Colony Mill Trail.\u00a0</p>\n<p>Historic access road to Sequoia National Park. Forests. Watch for ticks, poison oak, and rattlesnakes at lower elevations. Water may not be available along trail. Best in spring, fall, and winter.\u00a0</p>\n<p>Permits issued at Lodgepole Visitor Center.</p>\n<p>Limited parking at trailhead on the Crystal Cave Road.\u00a0</p>\n<p>8 person daily quota; 0 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585732": {
+     "name": "Twin Lakes",
+     "code": "",
+     "description": "<p><strong>** This entry point accesses an area burned in 2021 and may contain hazards associated with the fire **</strong></p>\n<p>Provides entry into the wilderness via the Twin Lakes Trail beginning at the Lodgepole Campground or from Wuksachi.</p>\n<p>Moderately strenuous. Forests, meadows, lakes. Connect with Belle Canyon and JO Pass Trail to make a lollipop loop.</p>\n<p>Permits issued at the Lodgepole Visitor Center.</p>\n<p>Parking at Lodgepole near the Walter Fry Nature Center or at the lot northeast of Wuksachi Lodge.</p>\n<p>30 person daily quota; 20 reservable.</p>",
+     "is_hidden": false,
+     "view_order": 0
+    }
+   }
+  },
+  "availability": {
+   "2027-05-28": {
+    "44585701": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 20
+     },
+     "is_walkup": false
+    },
+    "44585703": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585704": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 1
+     },
+     "is_walkup": false
+    },
+    "44585709": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585711": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585726": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585732": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 20
+     },
+     "is_walkup": false
+    }
+   },
+   "2027-06-19": {
+    "44585701": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 20
+     },
+     "is_walkup": false
+    },
+    "44585703": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 1
+     },
+     "is_walkup": false
+    },
+    "44585704": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 20
+     },
+     "is_walkup": false
+    },
+    "44585709": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585711": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 3
+     },
+     "is_walkup": false
+    },
+    "44585726": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585732": {
+     "quota_usage_by_member_daily": {
+      "total": 20,
+      "remaining": 16
+     },
+     "is_walkup": false
+    }
+   },
+   "2026-07-20": {
+    "44585701": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585703": {
+     "quota_usage_by_member_daily": {
+      "total": 15,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585704": {
+     "quota_usage_by_member_daily": {
+      "total": 5,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585709": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585711": {
+     "quota_usage_by_member_daily": {
+      "total": 8,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585726": {
+     "quota_usage_by_member_daily": {
+      "total": 0,
+      "remaining": 0
+     },
+     "is_walkup": true
+    },
+    "44585732": {
+     "quota_usage_by_member_daily": {
+      "total": 4,
+      "remaining": 0
+     },
+     "is_walkup": true
+    }
+   }
+  }
+ },
+ "sierraNf": {
+  "content": {
+   "divisions": {
+    "44585802": {
+     "name": "Mono Meadow- Please note, this trailhead does not access the upper Mono Creek drainage or the JMT/PCT",
+     "code": "A31",
+     "description": "<p>The Mono Meadow trail is 4.3 miles long which spans from Lake Tomas Edison to Mono Hot Springs Resort. Mono Meadow Trail intersects two other faint trails that heads Northwest towards Warm Creek Trail, as well as the Tule Lake Trail and Doris Lake Trail.\u00a0</p><p>Common Destinations: Mono Creek, Tule Lake, Doris Lake, and Mono Hot Springs.</p><p><a href=\"https://www.fs.usda.gov/media/246660\" rel=\"nofollow\">Mono Meadow Trail Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585804": {
+     "name": "Mono Hot Springs- Please note, this trailhead does not access the upper Mono Creek drainage or the JMT/PCT corridor",
+     "code": "A33",
+     "description": "<p>Mono Hot Springs Trail is a 1.9-mile trail connecting to the High Sierra Ranger Station. The popular route to hike is to start at the High Sierra Ranger Station elevation 7400 ft and walk down to the middle fork of the San Joaquin River which is at 6550 feet in elevation. It is a nice trail for short day hikes when the high country is holding snow early season and for fisherman who are looking for solitude on the river down stream of the busy Mono Hot Springs.\u00a0\u00a0\u00a0\u00a0</p><p>Common Destinations: San Joaquin River, Mono Hot Springs Campground, and High Sierra Ranger Station.\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/246665\" rel=\"nofollow\">Mono Hot Springs Trail Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585806": {
+     "name": "Rattlesnake -- This trailhead is for entry into the Ansel Adams Wilderness.",
+     "code": "A35",
+     "description": "<p>The Rattlesnake Trail is a faint lesser used trail that drops down from 8100 ft at the trailhead to Portuguese Flat which is 6760 feet in elevation in 3.6 miles. At Portuguese Flat one can take the connecting trail 3.8 miles back to Portal Forebay or descend to Rattlesnake Crossing on the San Joaquin River which is 2 miles below Portuguese Flat.\u00a0</p><p>Common Destinations: Portuguese Flat, Rattlesnake Crossing, and Mono Crossing.\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/254469\" rel=\"nofollow\">Rattlesnake Trailhead Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585819": {
+     "name": "Badger -- This trailhead is not for entry into the Kaiser Wilderness.",
+     "code": "D1",
+     "description": "<p>The Badger Flat Trailhead is located on Kaiser Pass Road next to the Potter Pass Trailhead. The Badger Flat trail is 3 miles long and intersects with the California Riding and Hiking Trail which continues to Rock Meadow and Coyote Lake. The Badger Flat trail receives less use than the Potter Pass trail which is very popular. The trail eventually becomes a faint user trail which descends to Big Creek at an elevation of 7985 feet.\u00a0\u00a0</p><p>Common Destinations: Rancheria Creek, Weldons Camp, Rockhouse Meadow, Rock Meadow, and Coyote Lake.\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/239897\" rel=\"nofollow\">Badger Trail Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585824": {
+     "name": "Coyote - Access to this trailhead is via an OHV trail that is rated \"Most Difficult\".",
+     "code": "D6",
+     "description": "<p>This shared OHV route is 2.2 miles long and features Coyote Lake which can be accessed by the Coyote OHV Route, by Willow Meadow/ Dinkey Lakes Trailhead 5.4 miles, and Badger Flat TH which is 7.6 miles one way. Coyote Lake is a unique lake for three sides of the lake is in the Dinkey Wilderness and one side is open for OHV use with jeeps or trucks with high clearance, providing access to multiple types of recreation user groups. A beautiful lake at 9004 feet in elevation.\u00a0</p><p>Common Destinations: Coyote Lake, Red Lake, Perkins Camp, Rock Meadow, First Dinkey Lake, and Black Peak.\u00a0\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/246779\" rel=\"nofollow\">Coyote Lake Trail Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585831": {
+     "name": "Florence",
+     "code": "J57",
+     "description": "<p>Florence Lake Trail gradually works its way around Florence Reservoir on exposed rocky outcrops. Look for birds of prey roosting in Jeffrey snags along the trail. Once on the south end of the reservoir, the trail crosses Boulder Creek and the South Fork of the San Joaquin. The San Joaquin has a bridge crossing but Boulder Creek may be difficult to cross in early season due to snowmelt. Little water is available on the first four miles of trail. The trail winds 4.3 miles around Florence Lake to the Ferry Trail junction. The distance to the popular Muir Trail Ranch and hot springs across the San Juaquin river is 9.5 miles. Sallie Keys Lakes are about a 14-mile hike and Seldon Pass at 10910 feet is a 15.8-mile journey.\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/246646\" rel=\"nofollow\">Florence Trail Map</a></p>",
+     "is_hidden": false,
+     "view_order": 0
+    },
+    "44585834": {
+     "name": "Bear Ridge",
+     "code": "J60",
+     "description": "<p>Bear Ridge Trail follows the length of Bear Ridge 5.7 miles to access the Pacific Crest Trail at 9880 feet in elevation. The trail climbs steeply out of Lake Edison and quickly gains elevation, 2240 feet in 5.7 miles. A few miles from the trailhead, the trail passes through some of the most diverse forest in the region. Jeffrey Pine, Lodgepole Pine, Western White Pine, Junipers, and Firs can all be found growing in close proximity. The first few miles of trail can be notoriously dry. With usually one perennial stream about three miles from the trailhead. Nice hiking trail with great views of Edison Lake.\u00a0\u00a0</p><p>Common Destinations: Pacific Crest Trail, Volcanic Knob 11140 feet, and Recess Peak 12813 feet.\u00a0</p><p><a href=\"https://www.fs.usda.gov/media/240952\" rel=\"nofollow\">Bear Ridge Trail Map</a> \u00a0\u00a0</p>",
+     "is_hidden": false,
+     "view_order": 0
+    }
+   }
+  },
+  "availability": {
+   "2027-06-19": {
+    "44585802": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585804": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585806": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585819": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585824": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585831": {
+     "quota_usage_by_member_daily": {
+      "total": 21,
+      "remaining": 21
+     },
+     "is_walkup": false
+    },
+    "44585834": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    }
+   },
+   "2026-07-20": {
+    "44585802": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 10
+     },
+     "is_walkup": false
+    },
+    "44585804": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 10
+     },
+     "is_walkup": false
+    },
+    "44585806": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 9
+     },
+     "is_walkup": false
+    },
+    "44585819": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 10
+     },
+     "is_walkup": false
+    },
+    "44585824": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 10
+     },
+     "is_walkup": false
+    },
+    "44585831": {
+     "quota_usage_by_member_daily": {
+      "total": 35,
+      "remaining": 32
+     },
+     "is_walkup": false
+    },
+    "44585834": {
+     "quota_usage_by_member_daily": {
+      "total": 10,
+      "remaining": 10
+     },
+     "is_walkup": false
+    }
+   }
+  }
+ }
+}

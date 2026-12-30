@@ -12,6 +12,12 @@
 //   - 'permitinyo'      — /api/permitcontent + /api/permitinyo (Yosemite-style)
 //   - 'permititinerary' — /api/permitcontent + per-division
 //                         /api/permititinerary (RMNP-style; one call per site)
+//
+// `walkUp` (permitinyo only) is for permits whose is_walkup flag means the
+// permit is still issued in person. Don't add it elsewhere: Inyo, Hoover and
+// Yosemite set the same flag on dates that are simply full or unreleased.
+//   - `pickup`: when walk-ups are issued, shown on the card
+//   - `noReservations`: entry points that never take reservations
 export const PRESETS = [
   {
     id: '233261',
@@ -65,6 +71,41 @@ export const PRESETS = [
       'https://cdn.recreation.gov/public/2024/01/12/15/49/234311_9139f248-e77e-4108-b103-793666c027ab_700.webp',
       'https://cdn.recreation.gov/public/2019/06/20/00/12/233907_5d9029b7-0d24-4263-90a6-9e357f87fb14_700.webp',
       'https://cdn.recreation.gov/public/2024/01/11/23/00/232123_dec002bb-ae9e-4b25-915e-32b11bb74a78_700.webp',
+    ],
+  },
+  {
+    id: '445858',
+    name: 'Sierra National Forest Wilderness Permits',
+    apiType: 'permitinyo',
+    images: [
+      'https://cdn.recreation.gov/public/2021/03/03/19/46/445858_2fc7785b-8f62-4110-94ec-32b54802f803_700.webp',
+      'https://cdn.recreation.gov/public/2021/03/03/19/50/445858_5cab515c-cb6c-410f-b597-8d4dec0b0add_700.webp',
+      'https://cdn.recreation.gov/public/2021/03/05/05/21/445858_3e2ea775-5439-42af-be94-840dd40819f2_700.webp',
+      'https://cdn.recreation.gov/public/2021/03/05/20/31/445858_afabd39f-956f-4d0d-ba72-5a8642e2d671_1440.webp',
+      'https://cdn.recreation.gov/public/2021/03/05/21/07/445858_59b972b6-74f3-41c0-a410-ddea25c66bf7_1440.webp',
+      'https://cdn.recreation.gov/public/2021/03/05/21/55/445858_9c174d23-a725-4a74-ac93-ec752a28f7c0_1440.webp',
+    ],
+  },
+  {
+    id: '445857',
+    name: 'Sequoia & Kings Canyon Wilderness Permits',
+    apiType: 'permitinyo',
+    walkUp: {
+      pickup: 'Walk-up permits are issued from 1 PM the day before entry.',
+      noReservations: [
+        '44585709', // Lakes Trail (Pear and Emerald Lakes)
+        '44585725', // Lakes Trail Pass Through
+        '44585726', // Colony Mill East
+        '44585727', // Colony Mill West
+        '44585728', // Don Cecil East
+        '44585729', // Don Cecil West
+        '44585730', // North Fork Kaweah
+        '44585731', // Oriole Lake
+      ],
+    },
+    images: [
+      'https://cdn.recreation.gov/public/2020/12/01/20/20/445857_31a1aca3-eff5-4127-8ff0-0df5b4a915ce_700.webp',
+      'https://cdn.recreation.gov/public/2020/12/01/20/44/445857_bbc95bff-358c-4b11-85f9-b2a78b24d6ca_1440.webp',
     ],
   },
   {

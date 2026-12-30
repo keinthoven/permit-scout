@@ -2,7 +2,7 @@
 // single `zone` shape the Permit Checker UI renders:
 //
 //   { id, code, name, description, remaining, total, status, releaseDate,
-//     quotaUnit, capacityLabel? }
+//     quotaUnit, capacityLabel?, notice? }
 //
 // status:
 //   'open'         — released; remaining/total are live counts
@@ -10,6 +10,9 @@
 //                    (carries releaseDate)
 //   'no-quota'     — no quota for the selected date (permitinyo omits the cell,
 //                    the legacy backend reports a total of 0)
+//   'walk-up'      — nothing to book online, but permits are issued in person
+//                    (only for presets with `walkUp`)
+//   'closed'       — Recreation.gov marks the entry point as closed
 //   'no-data'      — availability not reported (legacy /api/permits backend)
 //
 // quotaUnit:
@@ -56,9 +59,24 @@ export function normalizeRecgov(availability, divisions, selectedDate) {
   })
 }
 
+// Some Sierra NF names carry a warning: "Badger -- This trailhead is not for…".
+// Keep the trailhead as the name and move the warning to the description.
+function splitName(name) {
+  const match = name.match(/^(.+?)\s*-+\s+((?:Please note|This trailhead|Access to)\b.*)$/i)
+  return match ? { name: match[1], description: match[2] } : { name, description: '' }
+}
+
+// Alerts sit in the entry point description between asterisks, for example
+// "<strong>** Closed due to fire until further notice **</strong>".
+function extractNotice(description) {
+  const match = (description || '').replace(/<[^>]+>/g, '').match(/\*\*\s*([^*]+?)\s*\*\*/)
+  return match ? match[1] : null
+}
+
 // permitinyo backend (Yosemite Wilderness, …). `availability` is the payload
-// from getYosemiteAvailability: a { date: { divisionId: cell } } map.
-export function normalizeYosemite(content, availability, selectedDate) {
+// from getYosemiteAvailability: a { date: { divisionId: cell } } map. `walkUp`
+// comes from the preset; see presets.js.
+export function normalizeYosemite(content, availability, selectedDate, walkUp = null) {
   const divisions = content?.divisions || {}
   const dayMap = availability?.[selectedDate] || {}
   const zones = []
@@ -90,11 +108,29 @@ export function normalizeYosemite(content, availability, selectedDate) {
       }
     }
 
+    let { name, description } = splitName(div.name || div.code || internalId)
+    const notice = extractNotice(div.description)
+    const noReservations = walkUp?.noReservations.includes(internalId)
+    if (/^closed/i.test(notice || '') && !(status === 'open' && remaining > 0)) {
+      status = 'closed'
+    } else if (noReservations || (walkUp && status === 'open' && cell.is_walkup && !remaining)) {
+      status = 'walk-up'
+      description = `${
+        noReservations ? "Can't be reserved online." : 'Online reservations are full or closed.'
+      } ${walkUp.pickup}`
+    }
+    // Any total sent with these is what was reserved, not the real quota.
+    if (status === 'closed' || status === 'walk-up') {
+      remaining = null
+      total = null
+    }
+
     zones.push({
       id: internalId,
       code: div.code || internalId,
-      name: div.name || div.code || internalId,
-      description: '',
+      name,
+      description,
+      notice,
       remaining,
       total,
       unlimited,

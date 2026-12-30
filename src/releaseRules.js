@@ -88,9 +88,6 @@ export const RELEASE_RULES = {
     season: { start: '06-15', end: '10-15' },
     later: { what: 'About 60% of the quota is', daysAhead: 7, time: '07:00' },
   },
-
-  // ─── Not Permit Checker presets ────────────────────────────────────────────────────
-
   // Sierra NF
   445858: {
     type: 'months-ahead',
@@ -109,9 +106,12 @@ export const RELEASE_RULES = {
     time: '07:00',
     timezone: PT,
     season: { start: '05-28', end: '09-25' },
-    offSeasonNote: 'Outside quota season, permits are free and self-issued at visitor centers.',
+    offSeason: 'Outside quota season, permits are free and self-issued at visitor centers.',
     note: 'Book at least 1 week ahead. Part of the quota is held for walk-ups.',
   },
+
+  // ─── Not Permit Checker presets ────────────────────────────────────────────────────
+
   // Half Dome cables
   234652: {
     type: 'annual-lottery',
@@ -494,16 +494,23 @@ export function applyRelease(zones, permitId, entryDate, now = new Date()) {
     return { zones, release: release.later ? { phase: 'released', later: release.later } : null }
   }
 
+  const offSeason = release.phase === 'off-season'
   return {
     release,
-    zones: zones.map((z) => ({
-      ...z,
-      status: release.phase === 'off-season' ? 'no-quota' : 'not-released',
-      remaining: null,
-      total: null,
-      unlimited: false,
-      releaseLabel: release.shortLabel,
-      lotteryOpen: release.phase === 'lottery-open',
-    })),
+    zones: zones.map((z) => {
+      // These never go on sale, so an opening date would be wrong.
+      if (!offSeason && (z.status === 'walk-up' || z.status === 'closed')) return z
+      return {
+        ...z,
+        // Walk-up details don't apply when permits are self-issued.
+        description: z.status === 'walk-up' ? '' : z.description,
+        status: offSeason ? 'no-quota' : 'not-released',
+        remaining: null,
+        total: null,
+        unlimited: false,
+        releaseLabel: release.shortLabel,
+        lotteryOpen: release.phase === 'lottery-open',
+      }
+    }),
   }
 }
