@@ -30,7 +30,7 @@ describe('July 15, 2027 trips, seen on December 29, 2026', () => {
   it.each([
     ['233262', 'Opens Fri, Jan 15, 2027 at 7 AM PT', 17],
     ['445858', 'Opens Fri, Jan 15, 2027', 17],
-    ['445857', 'Opens Fri, Jan 15, 2027', 17],
+    ['445857', 'Opens Fri, Jan 15, 2027 at 7 AM PT', 17],
     ['4675343', 'Opens Fri, Jan 15, 2027', 17],
     ['445859', 'Lottery runs Sun, Jan 17 to Sat, Jan 23, 2027', 19],
     ['233396', 'Opens Wed, Jan 27, 2027 at 9 AM CT', 29],
@@ -75,6 +75,8 @@ describe('batches and seasons', () => {
   it('does not call an out-of-season date open', () => {
     expect(book('233262', '2027-12-10').status).toBe('off-season')
     expect(book('233396', '2027-10-10').status).toBe('off-season')
+    expect(book('445858', '2027-11-28').status).toBe('upcoming')
+    expect(book('445858', '2027-11-29').status).toBe('off-season')
   })
 })
 

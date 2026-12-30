@@ -97,14 +97,16 @@ export const RELEASE_RULES = {
     months: 6,
     time: null,
     timezone: PT,
-    season: { start: '05-01', end: '11-01' },
+    // Dates with quota in live data: May 7, 2027 on, and through Nov 28 in 2026.
+    season: { start: '05-07', end: '11-28' },
+    offSeasonNote: 'A permit is still required year-round. Check the listing for these dates.',
     later: { what: 'About 40% of the quota is', daysAhead: 14, time: null },
   },
   // Sequoia & Kings Canyon
   445857: {
     type: 'months-ahead',
     months: 6,
-    time: null,
+    time: '07:00',
     timezone: PT,
     season: { start: '05-28', end: '09-25' },
     offSeasonNote: 'Outside quota season, permits are free and self-issued at visitor centers.',

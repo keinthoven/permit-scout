@@ -243,7 +243,7 @@ export const AREAS = [
     region: 'Sierra Nevada',
     managing: 'Sierra National Forest',
     permitType: 'quota',
-    season: { start: 'May 1', end: 'Nov 1' },
+    season: { start: 'May 7', end: 'Nov 28' },
     tags: ['sierra', 'overnight', 'west side'],
     notes:
       'Single forest-wide permit covers wilderness entry on the Sierra NF (west side of the range) — including John Muir, Ansel Adams, Dinkey Lakes, Kaiser, and Monarch Wildernesses. Less crowded than Inyo NF entries.',
