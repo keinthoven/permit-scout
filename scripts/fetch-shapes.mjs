@@ -55,6 +55,7 @@ const SOURCES = [
   },
   { id: 'grand-canyon-backcountry', npsName: 'Grand Canyon National Park' },
   { id: 'zion-narrows', npsName: 'Zion National Park' },
+  { id: 'rocky-mountain-np-wilderness', npsName: 'Rocky Mountain National Park' },
   { id: 'death-valley', npsName: 'Death Valley National Park' },
   { id: 'joshua-tree', npsName: 'Joshua Tree National Park' },
   // SEKI is two adjacent parks managed jointly — fetch and merge

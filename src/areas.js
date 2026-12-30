@@ -1,22 +1,13 @@
 // Wilderness areas data for the Trip Planner page.
 //
-// Each area has one or more `subLocations`, each with its own bookingWindow.
+// Each area has one or more `subLocations`.
 // All recGovIds in this file have been verified to resolve to a real
-// Recreation.gov page (last verified May 2026).
+// Recreation.gov page (last verified December 2026).
 //
-// Booking window types:
-//
-//   { type: 'rolling', windowDays, releaseTime, timezone, notes? }
-//     Daily release: each morning at releaseTime, the booking horizon slides
-//     forward by 1 day.
-//
-//   { type: 'lottery', applicationOpens, applicationCloses, resultsAnnounced,
-//     coverage, notes? }
-//
-//   { type: 'seasonal-release', releaseDate, releaseTime, timezone, coverage,
-//     notes? }
-//
-//   { type: 'self-issue', notes? }
+// Each subLocation has one of:
+//   rule    key into RELEASE_RULES in releaseRules.js, which holds every
+//           booking date and hour. Don't repeat those here.
+//   walkUp  { label, detail } for permits with nothing to book ahead
 //
 // permitType (for top-level filtering): 'quota' | 'lottery' | 'self-issue'
 
@@ -33,32 +24,21 @@ export const AREAS = [
     season: { start: 'May 1', end: 'Nov 1' },
     tags: ['sierra', 'overnight', 'popular', 'jmt'],
     notes:
-      'JMW spans the eastern Sierra crest. Choose your permit by the side you enter from: Inyo (east) or Sierra (west). JMT thru-hikers use a separate Inyo NF lottery.',
+      'JMW spans the eastern Sierra crest. Choose your permit by the side you enter from: Inyo (east) or Sierra (west).',
     subLocations: [
       {
         id: 'jmw-inyo',
         name: 'Inyo NF entries (east side: Bishop, Mammoth, Lone Pine)',
         recGovId: '233262',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes: '60% of daily quota reservable in advance; 40% walk-up day before.',
-        },
+        rule: '233262',
       },
       {
         id: 'jmw-sierra',
         name: 'Sierra NF entries (west side: Florence Lake, Edison, Courtright)',
         recGovId: '445858',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '445858',
       },
     ],
   },
@@ -70,7 +50,7 @@ export const AREAS = [
     region: 'Sierra Nevada',
     managing: 'Eldorado National Forest',
     permitType: 'quota',
-    season: { start: 'May 15', end: 'Sep 30' },
+    season: { start: 'May 28', end: 'Sep 30' },
     tags: ['sierra', 'overnight', 'lake tahoe', 'popular'],
     notes:
       'One of the most heavily used wilderness areas in the US. Day-use requires only a free self-issued permit.',
@@ -80,12 +60,7 @@ export const AREAS = [
         name: 'Overnight Wilderness Permit',
         recGovId: '233261',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 180,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '233261',
       },
     ],
   },
@@ -107,24 +82,14 @@ export const AREAS = [
         name: 'Inyo NF entries (Agnew Meadows, Mammoth Lakes, Reds Meadow)',
         recGovId: '233262',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '233262',
       },
       {
         id: 'ansel-adams-sierra',
         name: 'Sierra NF entries (west side trailheads)',
         recGovId: '445858',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '445858',
       },
     ],
   },
@@ -146,12 +111,7 @@ export const AREAS = [
         name: 'Bridgeport Ranger District Permit',
         recGovId: '445856',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '445856',
       },
     ],
   },
@@ -166,14 +126,17 @@ export const AREAS = [
     season: { start: 'June 1', end: 'Oct 31' },
     tags: ['sierra', 'overnight', 'walk-up', 'uncrowded'],
     notes:
-      'No quota, no advance permit required — self-issue at the trailhead. One of the last permit-free wildernesses in the northern Sierra.',
+      'Overnight permits are free with no quota. Pick one up at a ranger station or its kiosk.',
     subLocations: [
       {
         id: 'emigrant-walk-up',
         name: 'All trailheads',
         recGovId: null,
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        walkUp: {
+          label: 'No advance booking needed',
+          detail: 'Free permit from a ranger station or its kiosk.',
+        },
       },
     ],
   },
@@ -184,18 +147,18 @@ export const AREAS = [
     state: 'CA',
     region: 'Sierra Nevada',
     managing: 'Sierra National Forest',
-    permitType: 'self-issue',
+    permitType: 'quota',
     season: { start: 'June 1', end: 'Oct 15' },
-    tags: ['sierra', 'overnight', 'walk-up', 'uncrowded'],
+    tags: ['sierra', 'overnight', 'uncrowded'],
     notes:
-      'Small, relatively uncrowded wilderness south of Yosemite. Self-issue permit at trailhead.',
+      'Small, relatively uncrowded wilderness south of Yosemite. Uses the Sierra NF quota permit.',
     subLocations: [
       {
-        id: 'dinkey-walk-up',
-        name: 'All trailheads',
-        recGovId: null,
+        id: 'dinkey-permit',
+        name: 'Sierra NF Wilderness Permit',
+        recGovId: '445858',
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        rule: '445858',
       },
     ],
   },
@@ -206,39 +169,25 @@ export const AREAS = [
     state: 'CA',
     region: 'Sierra Nevada',
     managing: 'Yosemite National Park (NPS)',
-    permitType: 'quota',
-    season: { start: 'May 1', end: 'Oct 31' },
+    permitType: 'lottery',
+    season: { start: 'Apr 30', end: 'Oct 24' },
     tags: ['sierra', 'overnight', 'popular', 'nps'],
     notes:
-      '60% of daily quota reservable 24 weeks ahead; remaining 40% released as walk-up the day before entry. Half Dome cables require a separate permit.',
+      'About 60% of the quota goes through a weekly lottery about 24 weeks ahead. The rest is released online 7 days ahead, with no walk-up quota. Half Dome cables require a separate permit.',
     subLocations: [
       {
         id: 'yosemite-wilderness-permit',
         name: 'Wilderness Permit (overnight)',
         recGovId: '445859',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes: '60% advance reservable; 40% walk-up at 11am the day before entry.',
-        },
+        rule: '445859',
       },
       {
         id: 'half-dome-cables',
         name: 'Half Dome Cables (Day Hike)',
         recGovId: '234652',
         type: 'permit',
-        bookingWindow: {
-          type: 'lottery',
-          applicationOpens: 'March 1',
-          applicationCloses: 'March 31',
-          resultsAnnounced: 'Mid-April',
-          coverage: 'Cable season (~late May to mid-October)',
-          notes:
-            'Preseason lottery. Daily lottery also runs 2 days in advance throughout the season.',
-        },
+        rule: '234652',
       },
     ],
   },
@@ -260,14 +209,7 @@ export const AREAS = [
         name: 'All Campgrounds (Coast, Sky, Glen, Wildcat, Tomales Bay)',
         recGovId: '233359',
         type: 'campground',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 90,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes:
-            'Most sites release 3 months ahead; some sites use a 14-day window. See Rec.gov for site-specific details.',
-        },
+        rule: '233359',
       },
     ],
   },
@@ -289,13 +231,7 @@ export const AREAS = [
         name: 'Forest-wide Wilderness Permit',
         recGovId: '233262',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes: '60% advance reservable; 40% walk-up day before entry.',
-        },
+        rule: '233262',
       },
     ],
   },
@@ -317,12 +253,7 @@ export const AREAS = [
         name: 'Forest-wide Wilderness Permit',
         recGovId: '445858',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '445858',
       },
     ],
   },
@@ -334,7 +265,7 @@ export const AREAS = [
     region: 'Sierra Nevada',
     managing: 'Sequoia & Kings Canyon National Parks (NPS)',
     permitType: 'quota',
-    season: { start: 'May 25', end: 'Sep 25' },
+    season: { start: 'May 28', end: 'Sep 25' },
     tags: ['sierra', 'overnight', 'nps', 'popular', 'jmt'],
     notes:
       'Two adjacent national parks managed jointly. Wilderness covers most of the parks — High Sierra Trail, Rae Lakes Loop, and JMT thru-hikers all use this permit system.',
@@ -344,14 +275,7 @@ export const AREAS = [
         name: 'Wilderness Permit (overnight)',
         recGovId: '445857',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 168,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes:
-            '75% reservable in advance; 25% walk-up at trailhead ranger stations the day before.',
-        },
+        rule: '445857',
       },
     ],
   },
@@ -373,12 +297,7 @@ export const AREAS = [
         name: 'Wilderness Backpacking Permit',
         recGovId: '4675343',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 90,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '4675343',
       },
     ],
   },
@@ -400,12 +319,7 @@ export const AREAS = [
         name: 'Wilderness Backpacking Permit',
         recGovId: '4675329',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 90,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-        },
+        rule: '4675329',
       },
     ],
   },
@@ -420,21 +334,14 @@ export const AREAS = [
     season: { start: 'Year-round', end: null },
     tags: ['california', 'coast', 'overnight', 'blm', 'lost coast', 'iconic'],
     notes:
-      'The Lost Coast Trail traverses one of the longest stretches of undeveloped coastline in the lower 48. Tide planning is critical — sections are impassable at high tide. Permits required year-round for overnight trips.',
+      'The Lost Coast Trail traverses one of the longest stretches of undeveloped coastline in the lower 48. Tide planning is critical — sections are impassable at high tide. Permits are required year-round for overnight trips, and so are bear canisters. Peak season is May 15 to September 15.',
     subLocations: [
       {
         id: 'king-range-permit',
         name: 'Wilderness Backpacking Permit',
         recGovId: '445864',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 90,
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          notes:
-            'Black bear canisters required. Mid-April through mid-September is peak season.',
-        },
+        rule: '445864',
       },
     ],
   },
@@ -445,18 +352,18 @@ export const AREAS = [
     state: 'CA',
     region: 'Northern California',
     managing: 'Lassen Volcanic National Park (NPS)',
-    permitType: 'self-issue',
-    season: { start: 'July 1', end: 'Sep 30' },
-    tags: ['volcanic', 'overnight', 'walk-up', 'nps', 'uncrowded'],
+    permitType: 'quota',
+    season: { start: 'Year-round', end: null },
+    tags: ['volcanic', 'overnight', 'nps', 'uncrowded'],
     notes:
-      'Backcountry permits are free and self-issued at park visitor centers. No online reservation system.',
+      'Wilderness permits are booked online through Recreation.gov, year-round.',
     subLocations: [
       {
-        id: 'lassen-walk-up',
+        id: 'lassen-permit',
         name: 'Backcountry Permit',
-        recGovId: null,
+        recGovId: '4675334',
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        rule: '4675334',
       },
     ],
   },
@@ -473,22 +380,14 @@ export const AREAS = [
     season: { start: 'May 15', end: 'Oct 31' },
     tags: ['pnw', 'overnight', 'popular', 'lottery', 'alpine'],
     notes:
-      'One of the most competitive permits in the country. Walk-up permits also available daily at the Leavenworth ranger station.',
+      'One of the most competitive permits in the country. Same-day permits go through a daily lottery that you enter from within a set area.',
     subLocations: [
       {
         id: 'enchantments-overnight',
         name: 'Overnight Permit (all zones)',
         recGovId: '233273',
         type: 'permit',
-        bookingWindow: {
-          type: 'lottery',
-          applicationOpens: 'February 15',
-          applicationCloses: 'March 2',
-          resultsAnnounced: 'Late March',
-          coverage: 'May 15 – October 31 trip dates',
-          notes:
-            'Application is $6.00. Core Enchantment Zone is the most competitive of 5 zones.',
-        },
+        rule: '233273',
       },
     ],
   },
@@ -500,25 +399,17 @@ export const AREAS = [
     region: 'Pacific Northwest',
     managing: 'Deschutes & Willamette National Forests',
     permitType: 'quota',
-    season: { start: 'May 25', end: 'Oct 15' },
+    season: { start: 'Jun 15', end: 'Oct 15' },
     tags: ['pnw', 'overnight', 'oregon', 'popular'],
     notes:
-      'One Rec.gov permit covers Three Sisters, Mt. Jefferson, Mount Washington, Diamond Peak, and Waldo Lake Wildernesses. Two-stage release: bulk for the season + 7-day rolling for cancellations.',
+      'One Rec.gov permit covers Three Sisters, Mt. Jefferson, Mount Washington, Diamond Peak, and Waldo Lake Wildernesses. About 40% of the quota is released in April and the rest 7 days ahead.',
     subLocations: [
       {
         id: 'central-cascades-overnight',
         name: 'Overnight Permit (all five wildernesses)',
         recGovId: '4675311',
         type: 'permit',
-        bookingWindow: {
-          type: 'seasonal-release',
-          releaseDate: 'Early April',
-          releaseTime: '07:00',
-          timezone: 'America/Los_Angeles',
-          coverage: 'May 25 – October 15 trip dates',
-          notes:
-            'Initial release covers the season. 40% held back for 7-day rolling release.',
-        },
+        rule: '4675311',
       },
     ],
   },
@@ -540,7 +431,7 @@ export const AREAS = [
         name: 'All trailheads',
         recGovId: null,
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        walkUp: { label: 'No advance booking needed', detail: 'Self-issue at the trailhead.' },
       },
     ],
   },
@@ -557,22 +448,14 @@ export const AREAS = [
     season: { start: 'June 1', end: 'Sep 15' },
     tags: ['colorado', 'overnight', 'rockies', 'popular'],
     notes:
-      'Overnight permits required Jun 1–Sep 15. Free self-issue permits available Mon–Thu at most trailheads.',
+      'Overnight permits required Jun 1–Sep 15.',
     subLocations: [
       {
         id: 'indian-peaks-overnight',
         name: 'Overnight Permit (full season in advance)',
         recGovId: '4675318',
         type: 'permit',
-        bookingWindow: {
-          type: 'seasonal-release',
-          releaseDate: 'Early March',
-          releaseTime: '08:00',
-          timezone: 'America/Denver',
-          coverage: 'June 1 – September 15 trip dates',
-          notes:
-            'Full season released at once. Cancellations and unsold permits available 3 days in advance via separate Rec.gov listing.',
-        },
+        rule: '4675318',
       },
     ],
   },
@@ -584,7 +467,7 @@ export const AREAS = [
     region: 'Rocky Mountains',
     managing: 'White River National Forest',
     permitType: 'quota',
-    season: { start: 'June 15', end: 'Oct 1' },
+    season: { start: 'Year-round', end: null },
     tags: ['colorado', 'overnight', 'rockies', 'popular', 'iconic'],
     notes:
       'Home to the famous Maroon Bells. Day-use vehicles restricted in summer; shuttle required.',
@@ -594,12 +477,7 @@ export const AREAS = [
         name: 'Overnight Permit (Conundrum, Maroon-Snowmass loop, etc.)',
         recGovId: '4675333',
         type: 'permit',
-        bookingWindow: {
-          type: 'rolling',
-          windowDays: 180,
-          releaseTime: '08:00',
-          timezone: 'America/Denver',
-        },
+        rule: '4675333',
       },
     ],
   },
@@ -621,15 +499,7 @@ export const AREAS = [
         name: 'Wilderness Camping Permit',
         recGovId: '4675320',
         type: 'permit',
-        bookingWindow: {
-          type: 'seasonal-release',
-          releaseDate: 'March 1',
-          releaseTime: '08:00',
-          timezone: 'America/Denver',
-          coverage: 'May 1 – October 31 trip dates',
-          notes:
-            'Single annual release. Permits must be picked up in person at park Wilderness Office.',
-        },
+        rule: '4675320',
       },
     ],
   },
@@ -644,14 +514,17 @@ export const AREAS = [
     season: { start: 'June 1', end: 'Sep 30' },
     tags: ['colorado', 'overnight', 'walk-up', 'remote', 'uncrowded'],
     notes:
-      "Colorado's largest wilderness. Self-issue permit at trailheads.",
+      "Colorado's largest wilderness.",
     subLocations: [
       {
         id: 'weminuche-walk-up',
         name: 'All trailheads',
         recGovId: null,
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        walkUp: {
+          label: 'No advance booking found',
+          detail: "The current permit rules aren't confirmed. Check with the forest before you go.",
+        },
       },
     ],
   },
@@ -668,22 +541,14 @@ export const AREAS = [
     season: { start: 'Year-round', end: null },
     tags: ['arizona', 'overnight', 'nps', 'lottery', 'popular', 'iconic'],
     notes:
-      'NPS runs the lottery directly via Recreation.gov. Rolling 4-month availability after the lottery.',
+      'Monthly lottery on Recreation.gov, about 4 to 5 months before the trip month. Leftover space opens afterward.',
     subLocations: [
       {
         id: 'gc-backcountry-permit',
         name: 'Backcountry Permit',
         recGovId: '4675337',
         type: 'permit',
-        bookingWindow: {
-          type: 'lottery',
-          applicationOpens: 'The 1st of the month, 4 months before trip month',
-          applicationCloses: '~3 weeks later',
-          resultsAnnounced: 'About 3 weeks after lottery closes',
-          coverage: 'Rolling — apply 4 months before trip month',
-          notes:
-            'For a May 2026 trip, apply Jan 1–~Jan 21, 2026. Bright Angel, South Kaibab, and North Kaibab corridors most competitive.',
-        },
+        rule: '4675337',
       },
     ],
   },
@@ -694,26 +559,18 @@ export const AREAS = [
     state: 'UT',
     region: 'Southwest',
     managing: 'Zion National Park (NPS)',
-    permitType: 'lottery',
-    season: { start: 'Apr 1', end: 'Oct 31' },
+    permitType: 'quota',
+    season: { start: 'Year-round', end: null },
     tags: ['utah', 'overnight', 'nps', 'popular', 'slot canyon'],
     notes:
-      'Top-down through-hike requires permit. Bottom-up day hike does not. Calendar lottery 3 months before trip month.',
+      'Top-down through-hike requires permit. Bottom-up day hike does not. Released four times a year, with no lottery.',
     subLocations: [
       {
         id: 'zion-narrows-permit',
         name: 'Top-Down Through Permit',
         recGovId: '4675339',
         type: 'permit',
-        bookingWindow: {
-          type: 'lottery',
-          applicationOpens: '1st of month, 3 months before trip month',
-          applicationCloses: '~25th of same month',
-          resultsAnnounced: '~5th of following month',
-          coverage: 'Rolling calendar lottery',
-          notes:
-            'For a July trip, apply April 1–25. Cancellation/leftover permits available rolling 1 month ahead.',
-        },
+        rule: '4675339',
       },
     ],
   },
@@ -724,26 +581,19 @@ export const AREAS = [
     state: 'AZ',
     region: 'Southwest',
     managing: 'Havasupai Tribe',
-    permitType: 'lottery',
+    permitType: 'quota',
     season: { start: 'Feb 1', end: 'Nov 30' },
-    tags: ['arizona', 'overnight', 'tribal', 'lottery', 'iconic', 'waterfall'],
+    tags: ['arizona', 'overnight', 'tribal', 'iconic', 'waterfall'],
     notes:
-      'Permits managed by the Havasupai Tribe — NOT through Recreation.gov. Apply at havasupairesortations.com.',
+      'Sold by the Havasupai Tribe, not Recreation.gov. The lottery was discontinued for 2026.',
     subLocations: [
       {
         id: 'havasupai-permit',
         name: 'Camping Permit (3-night required)',
         recGovId: null,
         type: 'permit',
-        bookingWindow: {
-          type: 'lottery',
-          applicationOpens: 'February 1 (annually)',
-          applicationCloses: 'Mid-February',
-          resultsAnnounced: 'Late February',
-          coverage: 'Whole season (Feb–Nov)',
-          notes:
-            'Demand massively exceeds supply. Apply at havasupairesortations.com — not Rec.gov.',
-        },
+        url: 'https://www.havasupaireservations.com/',
+        rule: 'havasupai',
       },
     ],
   },
@@ -767,15 +617,7 @@ export const AREAS = [
         name: 'Quota Entry Permit (overnight paddle)',
         recGovId: '233396',
         type: 'permit',
-        bookingWindow: {
-          type: 'seasonal-release',
-          releaseDate: 'Late January (~Jan 28)',
-          releaseTime: '09:00',
-          timezone: 'America/Chicago',
-          coverage: 'May 1 – September 30 trip dates',
-          notes:
-            'Single annual release. Confirm exact date on Rec.gov each year — has been Jan 28 in recent years.',
-        },
+        rule: '233396',
       },
     ],
   },
@@ -790,14 +632,17 @@ export const AREAS = [
     season: { start: 'June 15', end: 'Sep 30' },
     tags: ['montana', 'overnight', 'walk-up', 'remote', 'uncrowded', 'grizzly'],
     notes:
-      'Self-issue at trailheads. Grizzly country — bear spray strongly recommended.',
+      'Grizzly country — bear spray strongly recommended.',
     subLocations: [
       {
         id: 'bob-walk-up',
         name: 'All trailheads',
         recGovId: null,
         type: 'permit',
-        bookingWindow: { type: 'self-issue' },
+        walkUp: {
+          label: 'No advance booking found',
+          detail: "The current permit rules aren't confirmed. Check with the forest before you go.",
+        },
       },
     ],
   },

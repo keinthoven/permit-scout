@@ -1,10 +1,9 @@
 import { useState, useMemo, useCallback } from 'react'
 import { AREAS } from '../areas'
-import AreaCard, { areaUrgency } from '../components/AreaCard'
+import AreaCard, { areaUrgency, URGENCY_RANK } from '../components/AreaCard'
+import { localToday } from '../bookingCalculator'
 import PlannerFilters from '../components/PlannerFilters'
 import RegionMap from '../components/RegionMap'
-
-const URGENCY_RANK = { critical: 0, soon: 1, later: 2, none: 3 }
 
 export default function PlannerPage() {
   const [tripDate, setTripDate] = useState('')
@@ -22,7 +21,7 @@ export default function PlannerPage() {
     setTimeout(() => setHighlightedAreaId((curr) => (curr === areaId ? null : curr)), 2200)
   }, [])
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = localToday()
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
@@ -217,7 +216,7 @@ export default function PlannerPage() {
             </span>
             {!tripDate && (
               <span className="text-stone-400 italic ml-1">
-                — set a trip date to activate
+                — set a trip date to see all of them
               </span>
             )}
           </div>
