@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PRESETS } from '../presets'
+import { localToday } from '../bookingCalculator'
 
 const MIN_GROUP = 1
 const MAX_GROUP = 25
@@ -14,7 +15,7 @@ export default function SearchPanel({
   onSearch,
   loading,
 }) {
-  const today = new Date().toISOString().split('T')[0]
+  const today = localToday()
   const matchedPreset = PRESETS.find((p) => p.id === permitInput)
   const mode = matchedPreset ? matchedPreset.id : 'custom'
 
