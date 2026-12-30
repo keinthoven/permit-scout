@@ -264,40 +264,46 @@ export function daysUntil(ymd, timezone, now = new Date()) {
   return Math.round((utc(ymd) - utc(clockIn(timezone, now).slice(0, 10))) / 86400000)
 }
 
+// Building a formatter is slow, and the Trip Planner looks up hundreds of dates
+// per permit, so each one is kept.
+const formatters = new Map()
+function formatter(options) {
+  const key = JSON.stringify(options)
+  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat('en-US', options))
+  return formatters.get(key)
+}
+
 // The current date and time on the clock in `timezone`, as 'YYYY-MM-DD HH:MM',
 // so it can be compared directly with a release date and time.
-function clockIn(timezone, now) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-      .formatToParts(now)
-      .map((p) => [p.type, p.value])
-  )
+export function clockIn(timezone, now) {
+  const format = formatter({
+    timeZone: timezone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const parts = Object.fromEntries(format.formatToParts(now).map((p) => [p.type, p.value]))
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`
 }
 
 function formatDay(ymd, withYear = false) {
-  return utc(ymd).toLocaleDateString('en-US', {
+  return formatter({
     timeZone: 'UTC',
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     ...(withYear ? { year: 'numeric' } : {}),
-  })
+  }).format(utc(ymd))
 }
 
 function formatShort(ymd) {
-  return utc(ymd).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+  return formatter({ timeZone: 'UTC', month: 'short', day: 'numeric' }).format(utc(ymd))
 }
 
-function formatTime(time, timezone) {
+export function formatTime(time, timezone) {
   if (!time) return ''
   const [h, m] = time.split(':').map(Number)
   const minutes = m ? `:${pad(m)}` : ''

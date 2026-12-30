@@ -15,9 +15,9 @@ describe('area data', () => {
       if (s.rule && s.recGovId) expect(s.rule, s.id).toBe(s.recGovId)
     }
   })
-  it('gives every entry a label, with and without a trip date', () => {
+  it('gives every entry a label for any trip date', () => {
     for (const s of subs) {
-      for (const d of ['', '2027-01-15', '2027-07-15', '2027-12-31', '2028-07-15']) {
+      for (const d of ['2027-01-15', '2027-07-15', '2027-12-31', '2028-07-15']) {
         const b = computeBooking(s, d, DEC_29)
         expect(b.label, `${s.id} ${d}`).toBeTruthy()
         expect(JSON.stringify(b), `${s.id} ${d}`).not.toMatch(/undefined|Invalid|NaN|null\./)
@@ -49,12 +49,11 @@ describe('July 15, 2027 trips, seen on December 29, 2026', () => {
 })
 
 describe('lotteries', () => {
-  it('counts down to closing while open, instead of skipping a year', () => {
-    const b = book('233273', '', at('2027-02-20T12:00:00-08:00'))
+  it('counts down to closing while open', () => {
+    const b = book('233273', '2027-10-31', at('2027-02-20T12:00:00-08:00'))
     expect(b).toMatchObject({ status: 'lottery-open', daysUntil: 9, urgency: 'soon' })
-    expect(book('233273', '', at('2027-03-02T12:00:00-08:00')).status).toBe('closed')
-    expect(book('233273', '', at('2027-04-01T07:00:00-07:00')).status).toBe('open-now')
-    expect(book('233273', '', at('2027-11-05T12:00:00-07:00')).label).toContain('2028')
+    expect(book('233273', '2027-10-31', at('2027-03-02T12:00:00-08:00')).status).toBe('closed')
+    expect(book('233273', '2027-10-31', at('2027-04-01T07:00:00-07:00')).status).toBe('open-now')
   })
   it('closes the Grand Canyon lottery for May at 5 PM MST on January 1', () => {
     expect(book('4675337', '2027-05-10')).toMatchObject({ status: 'lottery-open', daysUntil: 3, urgency: 'critical' })

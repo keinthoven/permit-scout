@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PERMIT_TYPE_LABELS } from '../areas'
+import { TODAY_STYLES } from '../bookableToday'
 import { computeBooking, URGENCY_STYLES } from '../bookingCalculator'
 
 // Soft pastel badge styles for the permit-type chip
@@ -44,9 +45,24 @@ function listingUrl(sub) {
   return `https://www.recreation.gov/${path}/${sub.recGovId}`
 }
 
-function SubLocationRow({ sub, tripDate }) {
-  const booking = computeBooking(sub, tripDate)
+function ListingLink({ sub }) {
   const url = listingUrl(sub)
+  if (!url) return null
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-block mt-1.5 text-[11px] font-medium text-emerald-700 hover:text-emerald-900"
+    >
+      {sub.url ? 'View the booking site →' : 'View on Recreation.gov →'}
+    </a>
+  )
+}
+
+// With a trip date: when to book that date.
+function TripDateRow({ sub, tripDate }) {
+  const booking = computeBooking(sub, tripDate)
 
   return (
     <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
@@ -62,21 +78,56 @@ function SubLocationRow({ sub, tripDate }) {
         <p key={line} className="text-xs text-stone-500 mt-0.5">{line}</p>
       ))}
 
-      {url && (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block mt-1.5 text-[11px] font-medium text-emerald-700 hover:text-emerald-900"
-        >
-          {sub.url ? 'View the booking site →' : 'View on Recreation.gov →'}
-        </a>
-      )}
+      <ListingLink sub={sub} />
     </div>
   )
 }
 
-export default function AreaCard({ area, tripDate }) {
+function SeasonBar({ bar }) {
+  return (
+    <div className="mt-2 mb-1.5">
+      <div
+        role="img"
+        aria-label={`Share of the ${bar.start} to ${bar.end} season on sale`}
+        className="relative h-1.5 rounded-full bg-stone-200 overflow-hidden"
+      >
+        <div
+          className="absolute inset-y-0 rounded-full bg-emerald-500"
+          style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
+        />
+      </div>
+      <div className="mt-1 flex justify-between text-[11px] text-stone-500">
+        <span>{bar.start}</span>
+        <span>{bar.end}</span>
+      </div>
+    </div>
+  )
+}
+
+// Without a trip date: what can be booked today.
+function TodayRow({ sub, today }) {
+  const style = TODAY_STYLES[today.status]
+
+  return (
+    <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+      <h4 className="font-medium text-stone-700 text-[13px] leading-tight mb-2">{sub.name}</h4>
+      <p className={`flex items-center gap-1.5 text-xs font-semibold ${style.text}`}>
+        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${style.dot}`} />
+        {today.title}
+      </p>
+      <p className="mt-0.5 text-lg font-semibold leading-snug text-stone-800">{today.headline}</p>
+      {today.bar && <SeasonBar bar={today.bar} />}
+      {today.lines.map((line) => (
+        <p key={line} className="text-xs text-stone-600 mt-1">{line}</p>
+      ))}
+      {today.rule && <p className="mt-2 text-[11px] text-stone-500">{today.rule}</p>}
+      <ListingLink sub={sub} />
+    </div>
+  )
+}
+
+// `today` is this area's entry from bookableTodayByArea().
+export default function AreaCard({ area, tripDate, today }) {
   const { name, state, region, season, notes, permitType, subLocations } = area
   const [showNotes, setShowNotes] = useState(false)
 
@@ -121,13 +172,13 @@ export default function AreaCard({ area, tripDate }) {
 
       {/* Sub-locations — the actionable booking info */}
       <div className="px-5 py-4 flex flex-col gap-2 flex-1">
-        {subLocations.map((sub) => (
-          <SubLocationRow
-            key={sub.id}
-            sub={sub}
-            tripDate={tripDate}
-          />
-        ))}
+        {subLocations.map((sub) =>
+          tripDate ? (
+            <TripDateRow key={sub.id} sub={sub} tripDate={tripDate} />
+          ) : (
+            <TodayRow key={sub.id} sub={sub} today={today.subs[sub.id]} />
+          )
+        )}
       </div>
     </div>
   )
