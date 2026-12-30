@@ -27,7 +27,7 @@ const SOURCES = [
   { id: 'emigrant-wilderness', usfsName: 'Emigrant Wilderness' },
   { id: 'dinkey-lakes-wilderness', usfsName: 'Dinkey Lakes Wilderness' },
   { id: 'enchantments', usfsName: 'Alpine Lakes Wilderness' },
-  // Central Oregon Cascades permit (4675311) covers all five wildernesses below.
+  // Central Oregon Cascades permit (4675311) covers the three wildernesses below.
   // We fetch each and merge into a single MultiPolygon.
   {
     id: 'central-cascades',
@@ -35,8 +35,6 @@ const SOURCES = [
       'Three Sisters Wilderness',
       'Mount Jefferson Wilderness',
       'Mount Washington Wilderness',
-      'Diamond Peak Wilderness',
-      'Waldo Lake Wilderness',
     ],
   },
   { id: 'glacier-peak-wilderness', usfsName: 'Glacier Peak Wilderness' },

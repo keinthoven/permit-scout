@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
+import { getPreset } from '../presets'
 
 // Sort rank: available for group → limited → walk-up → full → not-released →
 // closed or no data.
@@ -79,6 +80,18 @@ export default function TrailheadGrid({
     day: 'numeric',
   })
 
+  const shortDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
+
+  // Recreation.gov resets the date in the link to today for permitinyo permits,
+  // whatever parameters it is given.
+  const linkLosesDate =
+    getPreset(permitId)?.apiType === 'permitinyo' &&
+    zones.some((z) => z.status === 'open' && z.remaining > 0)
+
   return (
     <div className="mt-10">
       {/* Summary header */}
@@ -106,6 +119,13 @@ export default function TrailheadGrid({
       </div>
 
       {release && <ReleaseBanner release={release} permitId={permitId} />}
+
+      {linkLosesDate && (
+        <p className="mb-6 text-sm text-stone-600">
+          Recreation.gov will open on today's date. Choose{' '}
+          <span className="font-semibold">{shortDate}</span> there.
+        </p>
+      )}
 
       {/* Search (entry-point heavy permits only) */}
       {showFilters && (

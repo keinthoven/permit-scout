@@ -402,11 +402,11 @@ export const AREAS = [
     season: { start: 'Jun 15', end: 'Oct 15' },
     tags: ['pnw', 'overnight', 'oregon', 'popular'],
     notes:
-      'One Rec.gov permit covers Three Sisters, Mt. Jefferson, Mount Washington, Diamond Peak, and Waldo Lake Wildernesses. About 40% of the quota is released in April and the rest 7 days ahead.',
+      'One Rec.gov permit covers the Three Sisters, Mt. Jefferson, and Mt. Washington Wildernesses. About 40% of the quota is released in April and the rest 7 days ahead.',
     subLocations: [
       {
         id: 'central-cascades-overnight',
-        name: 'Overnight Permit (all five wildernesses)',
+        name: 'Overnight Permit (all three wildernesses)',
         recGovId: '4675311',
         type: 'permit',
         rule: '4675311',
