@@ -21,34 +21,32 @@ export const REGION_GRADIENTS = {
   'Northern Rockies': 'from-stone-100 to-amber-100',
 }
 
-function CountdownPill({ daysUntil, urgency, status }) {
+function CountdownPill({ status, daysUntil, urgency }) {
   const base =
-    'inline-block px-2 py-0.5 text-[11px] font-semibold rounded-full text-center leading-tight'
-  if (status === 'open-now' || (daysUntil != null && daysUntil < 0)) {
+    'inline-block shrink-0 px-2 py-0.5 text-[11px] font-semibold rounded-full text-center leading-tight'
+  if (status === 'open-now') {
     return <span className={`${base} bg-emerald-200 text-emerald-900`}>Open now</span>
   }
-  if (daysUntil == null) return null
-  const styles = URGENCY_STYLES[urgency]
-  if (daysUntil === 0) {
-    return <span className={`${base} ${styles.badge}`}>Today</span>
-  }
+  if (daysUntil == null || daysUntil < 0) return null
+  const closing = status === 'lottery-open'
+  const when = daysUntil === 0 ? 'today' : `in ${daysUntil}d`
   return (
-    <span className={`${base} ${styles.badge}`}>
-      {daysUntil}d
+    <span className={`${base} ${URGENCY_STYLES[urgency].badge}`}>
+      {closing ? `Closes ${when}` : daysUntil === 0 ? 'Today' : `${daysUntil}d`}
     </span>
   )
 }
 
-function SubLocationRow({ sub, tripDate, seasonEnd }) {
-  const result = computeBooking(
-    sub.bookingWindow,
-    tripDate ? new Date(tripDate) : null,
-    new Date(),
-    seasonEnd
-  )
-  const recGovUrl = sub.recGovId
-    ? `https://www.recreation.gov/${sub.type === 'campground' ? 'camping/campgrounds' : 'permits'}/${sub.recGovId}`
-    : null
+function listingUrl(sub) {
+  if (sub.url) return sub.url
+  if (!sub.recGovId) return null
+  const path = sub.type === 'campground' ? 'camping/campgrounds' : 'permits'
+  return `https://www.recreation.gov/${path}/${sub.recGovId}`
+}
+
+function SubLocationRow({ sub, tripDate }) {
+  const booking = computeBooking(sub, tripDate)
+  const url = listingUrl(sub)
 
   return (
     <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
@@ -56,26 +54,22 @@ function SubLocationRow({ sub, tripDate, seasonEnd }) {
         <h4 className="font-medium text-stone-700 text-[13px] leading-tight">
           {sub.name}
         </h4>
-        <CountdownPill
-          daysUntil={result.daysUntil}
-          urgency={result.urgency}
-          status={result.status}
-        />
+        <CountdownPill {...booking} />
       </div>
 
-      <p className="text-sm font-semibold text-stone-800">{result.bookOnLabel}</p>
-      {result.bookOnDetail && (
-        <p className="text-xs text-stone-500 mt-0.5">{result.bookOnDetail}</p>
-      )}
+      <p className="text-sm font-semibold text-stone-800">{booking.label}</p>
+      {booking.details.map((line) => (
+        <p key={line} className="text-xs text-stone-500 mt-0.5">{line}</p>
+      ))}
 
-      {recGovUrl && (
+      {url && (
         <a
-          href={recGovUrl}
+          href={url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-block mt-1.5 text-[11px] font-medium text-emerald-700 hover:text-emerald-900"
         >
-          View on Recreation.gov →
+          {sub.url ? 'View the booking site →' : 'View on Recreation.gov →'}
         </a>
       )}
     </div>
@@ -132,7 +126,6 @@ export default function AreaCard({ area, tripDate }) {
             key={sub.id}
             sub={sub}
             tripDate={tripDate}
-            seasonEnd={season?.end}
           />
         ))}
       </div>
@@ -140,15 +133,11 @@ export default function AreaCard({ area, tripDate }) {
   )
 }
 
+export const URGENCY_RANK = { critical: 0, soon: 1, later: 2, none: 3 }
+
 export function areaUrgency(area, tripDate) {
-  const URGENCY_RANK = { critical: 0, soon: 1, later: 2, none: 3 }
   return area.subLocations.reduce((best, sub) => {
-    const r = computeBooking(
-      sub.bookingWindow,
-      tripDate ? new Date(tripDate) : null,
-      new Date(),
-      area.season?.end
-    )
-    return URGENCY_RANK[r.urgency] < URGENCY_RANK[best] ? r.urgency : best
+    const { urgency } = computeBooking(sub, tripDate)
+    return URGENCY_RANK[urgency] < URGENCY_RANK[best] ? urgency : best
   }, 'none')
 }

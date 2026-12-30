@@ -25,6 +25,14 @@ function styleFor(urgency, isVisible) {
   }
 }
 
+// Rough size of a shape, from its bounding box.
+function shapeSize(feature) {
+  const points = feature.geometry.coordinates.flat(feature.geometry.type === 'Polygon' ? 1 : 2)
+  const lngs = points.map(([lng]) => lng)
+  const lats = points.map(([, lat]) => lat)
+  return (Math.max(...lngs) - Math.min(...lngs)) * (Math.max(...lats) - Math.min(...lats))
+}
+
 // Hook to fit the map bounds to all visible features when filters change.
 function FitBounds({ visibleIds }) {
   const map = useMap()
@@ -96,8 +104,15 @@ export default function RegionMap({ areas, filteredAreas, tripDate, onRegionClic
         properties: { ...shape.properties, areaId: area.id, name: area.name },
       })
     }
+    // Later shapes draw on top. Forest-wide permits cover several smaller
+    // wildernesses, so draw filtered-out areas first, then large to small.
+    features.sort(
+      (a, b) =>
+        filteredIds.has(a.properties.areaId) - filteredIds.has(b.properties.areaId) ||
+        shapeSize(b) - shapeSize(a)
+    )
     return { type: 'FeatureCollection', features }
-  }, [areas])
+  }, [areas, filteredIds])
 
   const styleFn = (feature) => {
     const id = feature.properties.areaId

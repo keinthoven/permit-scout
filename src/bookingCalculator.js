@@ -1,262 +1,83 @@
-// Computes "when do I need to book?" for a given booking window rule
-// and an optional target trip date.
-//
-// Returns a normalized result shape that the UI can render directly:
-// {
-//   type: 'rolling' | 'lottery' | 'seasonal-release' | 'self-issue',
-//   status: 'past' | 'open-now' | 'upcoming' | 'walk-up' | 'no-trip-date'
-//                    | 'unknown',
-//   bookOnLabel: string,    // human-readable "when to book"
-//   bookOnDetail: string,   // sub-line with time/timezone or extra context
-//   daysUntil: number|null, // days from today until the action moment
-//   urgency: 'critical'|'soon'|'later'|'none', // for color-coding
-// }
+// Turns the shared release rules into what a Trip Planner card shows:
+//   status:    'open-now' | 'upcoming' | 'today' | 'lottery-open' | 'closed' |
+//              'off-season' | 'walk-up' | 'no-trip-date' | 'unknown'
+//   label:     main line, e.g. "Opens Fri, Jan 15, 2027 at 7 AM PT"
+//   details:   smaller lines under it
+//   daysUntil: days to the next date to act on, or null
+//   urgency:   'critical' | 'soon' | 'later' | 'none'
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import { RELEASE_RULES, daysUntil, getRelease } from './releaseRules'
 
-function startOfDay(d) {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
-}
+const pad = (n) => String(n).padStart(2, '0')
 
-function daysBetween(from, to) {
-  return Math.round((startOfDay(to) - startOfDay(from)) / MS_PER_DAY)
+// Today on the user's own calendar. toISOString() would give tomorrow's date
+// during a US evening.
+export function localToday(now = new Date()) {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
 function urgencyFromDays(days) {
-  if (days == null) return 'none'
-  if (days < 0) return 'none'
+  if (days == null || days < 0) return 'none'
   if (days <= 7) return 'critical'
   if (days <= 30) return 'soon'
   return 'later'
 }
 
-function formatLongDate(d) {
-  return d.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
-
-function timezoneAbbr(timezone, date) {
-  try {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      timeZoneName: 'short',
-    }).formatToParts(date)
-    return parts.find((p) => p.type === 'timeZoneName')?.value || ''
-  } catch {
-    return ''
-  }
-}
-
-function formatTimeWithTz(timeStr, timezone, date) {
-  // timeStr like "07:00"
-  const [h, m] = timeStr.split(':').map(Number)
-  const hh = ((h + 11) % 12) + 1
-  const ampm = h < 12 ? 'AM' : 'PM'
-  const tz = timezoneAbbr(timezone, date)
-  return `${hh}:${m.toString().padStart(2, '0')} ${ampm} ${tz}`.trim()
-}
-
-// ─── Rolling release ────────────────────────────────────────────────────────
-function calcRolling(bw, tripDate, today) {
-  if (!tripDate) {
-    return {
-      type: 'rolling',
-      status: 'no-trip-date',
-      bookOnLabel: `${bw.windowDays}-day rolling window`,
-      bookOnDetail: `Opens ${formatTimeWithTz(bw.releaseTime, bw.timezone, today)}, ${bw.windowDays} days before each trip date.`,
-      daysUntil: null,
-      urgency: 'none',
-    }
-  }
-
-  const trip = startOfDay(tripDate)
-  const bookOn = new Date(trip.getTime() - bw.windowDays * MS_PER_DAY)
-  const days = daysBetween(today, bookOn)
-
-  let status = 'upcoming'
-  if (days < 0) status = 'open-now'
-
+function result(status, label, details = [], days = null) {
   return {
-    type: 'rolling',
     status,
-    bookOnLabel: status === 'open-now'
-      ? `Open now (since ${formatLongDate(bookOn)})`
-      : `Book ${formatLongDate(bookOn)}`,
-    bookOnDetail: `${formatTimeWithTz(bw.releaseTime, bw.timezone, bookOn)} • ${bw.windowDays}-day rolling`,
+    label,
+    details: details.filter(Boolean),
     daysUntil: days,
     urgency: urgencyFromDays(days),
   }
 }
 
-// ─── Lottery ────────────────────────────────────────────────────────────────
-function calcLottery(bw, tripDate, today) {
-  // Lottery dates are usually descriptive strings (e.g. "February 15").
-  // We don't always have a parseable year, so we do best-effort parsing.
-  const parsed = parseHumanDate(bw.applicationOpens, today)
-
-  let daysUntil = null
-  let status = 'upcoming'
-  if (parsed) {
-    daysUntil = daysBetween(today, parsed)
-    if (daysUntil < 0) status = 'open-now'
-  } else {
-    status = 'unknown'
-  }
-
-  return {
-    type: 'lottery',
-    status,
-    bookOnLabel: `Apply ${bw.applicationOpens}`
-      + (bw.applicationCloses ? ` – ${bw.applicationCloses}` : ''),
-    bookOnDetail: bw.resultsAnnounced
-      ? `Results: ${bw.resultsAnnounced}`
-      : (bw.coverage || ''),
-    daysUntil,
-    urgency: urgencyFromDays(daysUntil),
-  }
+// Without a trip date, a once-a-year release still has one next date: the one
+// for the current or upcoming season.
+function nextSeasonDate(rule, now) {
+  if (rule.type !== 'annual' && rule.type !== 'annual-lottery') return null
+  const today = localToday(now)
+  const thisYear = `${today.slice(0, 4)}-${rule.season.end}`
+  return today <= thisYear ? thisYear : `${Number(today.slice(0, 4)) + 1}-${rule.season.end}`
 }
 
-// ─── Seasonal release ──────────────────────────────────────────────────────
-function calcSeasonalRelease(bw, tripDate, today, seasonEnd) {
-  const currentYear = today.getFullYear()
-  const releaseThisYear = parseHumanDateForYear(bw.releaseDate, currentYear)
-  const seasonEndThisYear = parseHumanDateForYear(seasonEnd, currentYear)
-  const sod = startOfDay(today)
-
-  // Are we currently inside the live booking window? (release passed this
-  // year AND the season hasn't ended yet)
-  if (
-    releaseThisYear &&
-    seasonEndThisYear &&
-    sod >= releaseThisYear &&
-    sod <= seasonEndThisYear
-  ) {
-    const timePart = bw.releaseTime
-      ? ` at ${formatTimeWithTz(bw.releaseTime, bw.timezone, releaseThisYear)}`
-      : ''
-    return {
-      type: 'seasonal-release',
-      status: 'open-now',
-      bookOnLabel: 'Open now',
-      bookOnDetail: `Released ${bw.releaseDate}${timePart}${bw.coverage ? ` · Covers ${bw.coverage}` : ''}`,
-      daysUntil: null,
-      urgency: 'none',
-    }
-  }
-
-  // Otherwise count down to the next release.
-  // - If this year's release is still ahead, that's the target.
-  // - If it has passed and the season has ended, target is next year's release.
-  let nextRelease = null
-  if (releaseThisYear && sod < releaseThisYear) {
-    nextRelease = releaseThisYear
-  } else if (releaseThisYear) {
-    nextRelease = parseHumanDateForYear(bw.releaseDate, currentYear + 1)
-  }
-
-  let daysUntil = null
-  let status = 'upcoming'
-  if (nextRelease) {
-    daysUntil = daysBetween(today, nextRelease)
-  } else {
-    status = 'unknown'
-  }
-
-  const timePart = bw.releaseTime
-    ? ` at ${formatTimeWithTz(bw.releaseTime, bw.timezone, nextRelease || today)}`
-    : ''
-
-  return {
-    type: 'seasonal-release',
-    status,
-    bookOnLabel: `Releases ${bw.releaseDate}${timePart}`,
-    bookOnDetail: bw.coverage ? `Covers ${bw.coverage}` : '',
-    daysUntil,
-    urgency: urgencyFromDays(daysUntil),
-  }
+const GENERAL_RULE = {
+  'months-ahead': (r) => `Opens ${r.months} months ahead`,
+  'days-ahead': (r) => `Opens ${r.days} days ahead`,
+  'weekly-lottery': () => 'Weekly lottery, about 24 weeks ahead',
+  'monthly-lottery': () => 'Monthly lottery, about 4 months ahead',
+  batches: () => 'Released in batches through the year',
 }
 
-// ─── Self-issue ────────────────────────────────────────────────────────────
-function calcSelfIssue() {
-  return {
-    type: 'self-issue',
-    status: 'walk-up',
-    bookOnLabel: 'No advance booking needed',
-    bookOnDetail: 'Self-issue at the trailhead.',
-    daysUntil: null,
-    urgency: 'none',
-  }
-}
+export function computeBooking(sub, tripDate = '', now = new Date()) {
+  if (sub.walkUp) return result('walk-up', sub.walkUp.label, [sub.walkUp.detail])
 
-// Best-effort parse of human-readable dates like "February 15", "Late January (~Jan 28)",
-// "Early April". Returns a Date in the current or next year (whichever is upcoming),
-// or null if we can't parse it.
-function parseHumanDate(str, today) {
-  const parts = extractMonthDay(str)
-  if (!parts) return null
-  const thisYear = new Date(today.getFullYear(), parts.month, parts.day)
-  if (thisYear >= startOfDay(today)) return thisYear
-  return new Date(today.getFullYear() + 1, parts.month, parts.day)
-}
-
-// Pin a human date to a specific year (used when we need both this year's and
-// next year's instance of the same release date).
-function parseHumanDateForYear(str, year) {
-  const parts = extractMonthDay(str)
-  if (!parts) return null
-  return new Date(year, parts.month, parts.day)
-}
-
-// Extract month + day from strings like "February 15", "Late January (~Jan 28)",
-// "Oct 31". Accepts both full and abbreviated month names.
-function extractMonthDay(str) {
-  if (!str) return null
-  const match = str.match(
-    /(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\s+(\d{1,2})/i
-  )
-  if (!match) return null
-  const month = new Date(`${match[1]} 1, 2000`).getMonth()
-  if (Number.isNaN(month)) return null
-  return { month, day: parseInt(match[2], 10) }
-}
-
-export function computeBooking(bookingWindow, tripDate = null, today = new Date(), seasonEnd = null) {
-  if (!bookingWindow) {
-    return {
-      type: 'unknown',
-      status: 'unknown',
-      bookOnLabel: 'Booking info unavailable',
-      bookOnDetail: '',
-      daysUntil: null,
-      urgency: 'none',
-    }
+  const rule = RELEASE_RULES[sub.rule]
+  const entryDate = tripDate || nextSeasonDate(rule, now)
+  if (!entryDate) {
+    return result('no-trip-date', GENERAL_RULE[rule.type](rule), [
+      'Set a trip date to see when to book.',
+      rule.note,
+    ])
   }
 
-  switch (bookingWindow.type) {
-    case 'rolling':
-      return calcRolling(bookingWindow, tripDate, today)
-    case 'lottery':
-      return calcLottery(bookingWindow, tripDate, today)
-    case 'seasonal-release':
-      return calcSeasonalRelease(bookingWindow, tripDate, today, seasonEnd)
-    case 'self-issue':
-      return calcSelfIssue(bookingWindow)
-    default:
-      return {
-        type: 'unknown',
-        status: 'unknown',
-        bookOnLabel: 'Booking info unavailable',
-        bookOnDetail: '',
-        daysUntil: null,
-        urgency: 'none',
-      }
+  const release = getRelease(sub.rule, entryDate, now)
+  if (!release || release.phase === 'off-season') {
+    return result('off-season', 'Outside the booking season', [
+      rule.offSeason || rule.offSeasonNote || 'Check the listing for how permits work on this date.',
+    ])
   }
+
+  // A later-batch date only means something for a specific trip.
+  const later = tripDate ? release.later : null
+  if (release.phase === 'released') {
+    return result('open-now', 'On sale now', ['Popular dates may be sold out.', later, rule.note])
+  }
+
+  const status = { drawing: 'closed' }[release.phase] || release.phase
+  const days = release.actionDate ? daysUntil(release.actionDate, rule.timezone, now) : null
+  return result(status, release.when, [release.detail, later, rule.note], days)
 }
 
 // Soft, pastel palette — easy on the eye, low contrast tints with darker
