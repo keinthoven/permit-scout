@@ -8,7 +8,8 @@
 //   'open'         — released; remaining/total are live counts
 //   'not-released' — quota exists but the remaining portion is not yet on sale
 //                    (carries releaseDate)
-//   'no-quota'     — no quota for the selected date (permitinyo omits the cell)
+//   'no-quota'     — no quota for the selected date (permitinyo omits the cell,
+//                    the legacy backend reports a total of 0)
 //   'no-data'      — availability not reported (legacy /api/permits backend)
 //
 // quotaUnit:
@@ -16,6 +17,11 @@
 //               Inyo, Desolation, Central Cascades — the default).
 //   'sites'   — total/remaining are physical campsites at a fixed location
 //               (RMNP). Each site has its own capacity; see capacityLabel.
+
+// Recreation.gov reports sentinel totals for entry points with no quota cap
+// (999999 for self-issue trailheads, 900000 for Desolation in winter); these
+// should display as "Unlimited", not a number.
+const UNLIMITED_QUOTA = 900000
 
 // Legacy /api/permits backend (Desolation, Central Cascades, …).
 export function normalizeRecgov(availability, divisions, selectedDate) {
@@ -31,23 +37,24 @@ export function normalizeRecgov(availability, divisions, selectedDate) {
   return Object.values(raw).map((div) => {
     const dayData = dateKey ? div.date_availability?.[dateKey] : null
     const remaining = dayData?.remaining ?? null
+    const total = dayData?.total ?? null
+    let status = 'open'
+    if (remaining === null) status = 'no-data'
+    else if (total === 0) status = 'no-quota'
     return {
       id: div.division_id,
       code: div.division_id,
       name: divisions?.[div.division_id] || div.division_id,
       description: '',
       remaining,
-      total: dayData?.total ?? null,
-      status: remaining === null ? 'no-data' : 'open',
+      total,
+      unlimited: total !== null && total >= UNLIMITED_QUOTA,
+      status,
       releaseDate: null,
       quotaUnit: 'entries',
     }
   })
 }
-
-// Recreation.gov reports this sentinel value for entry points with no quota
-// cap (self-issue trailheads); it should display as "Unlimited", not a number.
-const UNLIMITED_QUOTA = 999999
 
 // permitinyo backend (Yosemite Wilderness, …). `availability` is the payload
 // from getYosemiteAvailability: a { date: { divisionId: cell } } map.

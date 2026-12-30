@@ -1,0 +1,146 @@
+{
+ "capturedAt": "2026-12-29 PT",
+ "desolation": {
+  "released": {
+   "payload": {
+    "availability": {
+     "290": {
+      "division_id": "290",
+      "date_availability": {
+       "2027-06-29T00:00:00Z": {
+        "total": 14,
+        "remaining": 14,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     },
+     "291": {
+      "division_id": "291",
+      "date_availability": {
+       "2027-06-29T00:00:00Z": {
+        "total": 14,
+        "remaining": 14,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     },
+     "292": {
+      "division_id": "292",
+      "date_availability": {
+       "2027-06-29T00:00:00Z": {
+        "total": 2,
+        "remaining": 2,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "unreleased": {
+   "payload": {
+    "availability": {
+     "290": {
+      "division_id": "290",
+      "date_availability": {
+       "2027-07-15T00:00:00Z": {
+        "total": 0,
+        "remaining": 0,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     },
+     "291": {
+      "division_id": "291",
+      "date_availability": {
+       "2027-07-15T00:00:00Z": {
+        "total": 0,
+        "remaining": 0,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     },
+     "292": {
+      "division_id": "292",
+      "date_availability": {
+       "2027-07-15T00:00:00Z": {
+        "total": 0,
+        "remaining": 0,
+        "show_walkup": false,
+        "is_secret_quota": false
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "cascades": {
+  "unreleased": {
+   "payload": {
+    "availability": {
+     "467531100": {
+      "division_id": "467531100",
+      "date_availability": {}
+     },
+     "467531101": {
+      "division_id": "467531101",
+      "date_availability": {}
+     },
+     "467531102": {
+      "division_id": "467531102",
+      "date_availability": {}
+     }
+    }
+   }
+  }
+ },
+ "yosemite": {
+  "content": {
+   "divisions": {
+    "44585901": {
+     "name": "Alder Creek",
+     "code": "621"
+    },
+    "44585902": {
+     "name": "Aspen Valley",
+     "code": "751"
+    },
+    "44585903": {
+     "name": "Base Line Camp Road",
+     "code": "921"
+    }
+   }
+  },
+  "availability": {
+   "2027-07-15": {
+    "44585901": {
+     "quota_usage_by_member_daily": {
+      "total": 18,
+      "remaining": 18
+     },
+     "is_walkup": false
+    },
+    "44585902": {
+     "quota_usage_by_member_daily": {
+      "total": 6,
+      "remaining": 6
+     },
+     "is_walkup": false
+    },
+    "44585903": {
+     "quota_usage_by_member_daily": {
+      "total": 15,
+      "remaining": 15
+     },
+     "is_walkup": false
+    }
+   }
+  }
+ }
+}

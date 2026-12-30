@@ -13,6 +13,7 @@ import {
 } from '../api'
 import { getPreset } from '../presets'
 import { normalizeRecgov, normalizeYosemite, normalizeRmnp } from '../normalize'
+import { applyRelease } from '../releaseRules'
 
 export default function PermitCheckerPage() {
   const [permitInput, setPermitInput] = useState('233261')
@@ -53,7 +54,8 @@ export default function PermitCheckerPage() {
         }
 
         setResults({
-          zones: availability ? normalizeYosemite(content, availability, selectedDate) : null,
+          date: selectedDate,
+          ...applyRelease(availability ? normalizeYosemite(content, availability, selectedDate) : [], permitId, selectedDate),
           permitName: content.name,
           media: (preset.images || []).map((url) => ({ url })),
           mapImage: preset.mapImage || null,
@@ -82,7 +84,8 @@ export default function PermitCheckerPage() {
         const anyData = Object.values(perDivision).some((v) => v !== null)
 
         setResults({
-          zones: anyData ? normalizeRmnp(content, perDivision, selectedDate) : null,
+          date: selectedDate,
+          ...applyRelease(anyData ? normalizeRmnp(content, perDivision, selectedDate) : [], permitId, selectedDate),
           permitName: content.name,
           media: (preset.images || []).map((url) => ({ url })),
           mapImage: preset.mapImage || null,
@@ -106,7 +109,8 @@ export default function PermitCheckerPage() {
         }
 
         setResults({
-          zones: availability ? normalizeRecgov(availability, divisions?.map, selectedDate) : null,
+          date: selectedDate,
+          ...applyRelease(availability ? normalizeRecgov(availability, divisions?.map, selectedDate) : [], permitId, selectedDate),
           permitName: details?.FacilityName,
           media: media || [],
           mapImage: preset?.mapImage || null,
@@ -154,7 +158,8 @@ export default function PermitCheckerPage() {
           zones={results.zones || []}
           permitName={results.permitName}
           facilityMedia={results.media}
-          selectedDate={selectedDate}
+          release={results.release}
+          selectedDate={results.date}
           groupSize={groupSize}
           permitId={activePermitId}
           mapImage={results.mapImage}
