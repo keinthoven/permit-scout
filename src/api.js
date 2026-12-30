@@ -153,38 +153,89 @@ export async function getYosemiteAvailability(permitId, date) {
 // but availability is per-division: one HTTP call per campsite. There is no
 // bulk endpoint. Each division returns a month of {date: {total, remaining}}.
 
-// Fetch availability for a single division of a permititinerary permit.
-async function getPermitItineraryDivisionAvailability(permitId, divisionId, date) {
-  const [year, month] = date.split('-').map(Number)
-  const res = await fetch(
-    `/recgov/api/permititinerary/${permitId}/division/${divisionId}/availability/month?month=${month}&year=${year}`
-  )
-  if (!res.ok) {
-    if (isServerOrProxyFailure(res.status)) {
-      throw new Error('Unable to reach Recreation.gov right now. Please try again in a minute.')
+// With this many requests per search, an occasional failure is expected, so each
+// one gets a time limit and is retried.
+
+const REQUEST_TIMEOUT_MS = 10_000
+const RETRY_DELAYS_MS = [500, 1500]
+const MAX_RETRY_AFTER_MS = 5_000
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// One attempt. Resolves to { data }, or { failed, retryable } for any failure.
+async function attemptJson(url, stopSignal) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  const timer = setTimeout(abort, REQUEST_TIMEOUT_MS)
+  stopSignal?.addEventListener('abort', abort)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    if (!res.ok) {
+      return {
+        failed: true,
+        status: res.status,
+        retryable: res.status >= 500 || res.status === 429 || res.status === 408,
+        retryAfterMs: Number(res.headers.get('Retry-After')) * 1000 || 0,
+      }
     }
-    return null
+    const data = await res.json()
+    // Some errors arrive with a 200 status.
+    if (!data?.payload) return { failed: true, retryable: true }
+    return { data }
+  } catch {
+    // Dropped connection, time limit, or a body that isn't JSON.
+    return { failed: true, retryable: true }
+  } finally {
+    clearTimeout(timer)
+    stopSignal?.removeEventListener('abort', abort)
   }
-  const data = await res.json()
-  return data?.payload || null
+}
+
+async function getJsonWithRetry(url, stopSignal) {
+  for (let attempt = 0; ; attempt++) {
+    const result = await attemptJson(url, stopSignal)
+    if (!result.failed || !result.retryable || attempt >= RETRY_DELAYS_MS.length) return result
+    // The random part keeps parallel requests from all retrying at once.
+    const backoff = RETRY_DELAYS_MS[attempt] * (1 + Math.random() / 2)
+    await wait(Math.max(backoff, Math.min(result.retryAfterMs || 0, MAX_RETRY_AFTER_MS)))
+    if (stopSignal?.aborted) return result
+  }
+}
+
+export const NOT_RESPONDING =
+  "Recreation.gov isn't responding right now. Please try again in a few minutes."
+
+// Fetch permit metadata + campsites. Returns null if the permit doesn't exist.
+export async function getPermitItineraryContent(permitId) {
+  const result = await getJsonWithRetry(`/recgov/api/permitcontent/${permitId}`)
+  if (result.status === 404) return null
+  if (result.failed) throw new Error(NOT_RESPONDING)
+  return result.data.payload
 }
 
 // Fan out per-division availability calls with a small concurrency cap.
-// Returns a { divisionId: payload | null } map; individual failures yield null
-// rather than aborting the whole scan.
+// Returns a { divisionId: payload | null } map, where null means the campsite
+// couldn't be loaded. Never throws. Once `concurrency` requests in a row have
+// failed, the site is treated as down and the rest are left as null.
 export async function getPermitItineraryAvailability(permitId, divisionIds, date, concurrency = 10) {
-  const results = {}
+  const [year, month] = date.split('-').map(Number)
+  const results = Object.fromEntries(divisionIds.map((id) => [id, null]))
+  const stop = new AbortController()
   let cursor = 0
+  let failuresInARow = 0
 
   async function worker() {
-    while (cursor < divisionIds.length) {
-      const idx = cursor++
-      const divisionId = divisionIds[idx]
-      try {
-        results[divisionId] = await getPermitItineraryDivisionAvailability(permitId, divisionId, date)
-      } catch (err) {
-        if (isUserFacingNetworkError(err)) throw err
-        results[divisionId] = null
+    while (cursor < divisionIds.length && !stop.signal.aborted) {
+      const divisionId = divisionIds[cursor++]
+      const { data } = await getJsonWithRetry(
+        `/recgov/api/permititinerary/${permitId}/division/${divisionId}/availability/month?month=${month}&year=${year}`,
+        stop.signal
+      )
+      if (data) {
+        results[divisionId] = data.payload
+        failuresInARow = 0
+      } else if (++failuresInARow >= concurrency) {
+        stop.abort()
       }
     }
   }

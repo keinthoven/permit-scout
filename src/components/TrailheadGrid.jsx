@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
+import LoadFailureNotice from './LoadFailureNotice'
 import { getPreset } from '../presets'
 
-// Sort rank: available for group → limited → walk-up → full → not-released →
+// Sort rank: available for group → limited → walk-up or couldn't load → full → not-released →
 // closed or no data.
 function rankZone(zone, groupSize) {
   if (zone.status === 'no-quota' || zone.status === 'no-data' || zone.status === 'closed') return 5
   if (zone.status === 'not-released') return 4
-  if (zone.status === 'walk-up') return 2
+  if (zone.status === 'walk-up' || zone.status === 'failed') return 2
   if (zone.remaining === 0) return 3
   if (zone.remaining !== null && zone.remaining < groupSize) return 1
   return 0
@@ -25,6 +26,8 @@ export default function TrailheadGrid({
   mapImage,
   mapEmbed,
   showFilters,
+  retrying,
+  onRetryFailed,
 }) {
   const [search, setSearch] = useState('')
   const [showUnavailable, setShowUnavailable] = useState(false)
@@ -65,6 +68,7 @@ export default function TrailheadGrid({
     (isSites ? z.remaining > 0 : z.remaining >= groupSize)
   ).length
   const totalZones = zones.length
+  const failed = zones.filter((z) => z.status === 'failed')
   const notOnSale = release != null && release.phase !== 'released'
   const noun = isSites
     ? 'campsites'
@@ -111,7 +115,7 @@ export default function TrailheadGrid({
             <>
               <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
               <span className="text-stone-500 text-sm">
-                {' '}of {totalZones} {noun} {availabilityLabel}
+                {' '}of {totalZones - failed.length} {noun} {availabilityLabel}
               </span>
             </>
           )}
@@ -119,6 +123,16 @@ export default function TrailheadGrid({
       </div>
 
       {release && <ReleaseBanner release={release} permitId={permitId} />}
+
+      {failed.length > 0 && (
+        <LoadFailureNotice
+          failed={failed}
+          total={totalZones}
+          noun={noun}
+          retrying={retrying}
+          onRetry={onRetryFailed}
+        />
+      )}
 
       {linkLosesDate && (
         <p className="mb-6 text-sm text-stone-600">

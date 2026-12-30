@@ -25,6 +25,12 @@ function Badge({ zone, groupSize }) {
         Unavailable
       </span>
     )
+  if (status === 'failed')
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold bg-amber-100 text-amber-900 rounded-full whitespace-nowrap">
+        Couldn't load
+      </span>
+    )
   if (status === 'closed')
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-stone-200 text-stone-600 rounded-full">
@@ -98,21 +104,23 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const isFull = status === 'open' && remaining === 0
   const isWalkUp = status === 'walk-up'
   const isClosed = status === 'closed'
+  const isFailed = status === 'failed'
   const isDimmed = isUnavailable || isFull || isClosed
   const isBookable =
-    lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed)
+    lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed)
 
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
   const releaseLabel = ruleLabel || (apiDate ? `Releases ${apiDate}` : 'Not yet released')
   const listingUrl = `https://www.recreation.gov/permits/${permitId}`
   // Lottery sign-up is on the listing page, not the availability table.
-  const ctaUrl = lotteryOpen
+  const ctaUrl = lotteryOpen || isFailed
     ? listingUrl
     : `${listingUrl}/registration/detailed-availability?type=permit&date=${selectedDate}`
 
   let ctaLabel = 'Book on Recreation.gov →'
   if (isUnavailable) ctaLabel = 'No quota reported'
+  else if (isFailed) ctaLabel = 'Check on Recreation.gov →'
   else if (isClosed) ctaLabel = 'Closed'
   else if (isWalkUp) ctaLabel = 'Walk-up permits only'
   else if (lotteryOpen) ctaLabel = 'Apply for the lottery →'
@@ -207,6 +215,8 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
             className={`block w-full text-center py-2.5 rounded-xl text-sm font-semibold transition-colors ${
               isBookable
                 ? 'bg-green-800 hover:bg-green-700 text-white'
+                : isFailed
+                ? 'bg-stone-100 hover:bg-stone-200 text-stone-700'
                 : 'bg-stone-100 text-stone-400 pointer-events-none'
             }`}
           >

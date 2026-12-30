@@ -498,6 +498,7 @@ export function applyRelease(zones, permitId, entryDate, now = new Date()) {
   return {
     release,
     zones: zones.map((z) => {
+      if (z.status === 'failed') return z
       // These never go on sale, so an opening date would be wrong.
       if (!offSeason && (z.status === 'walk-up' || z.status === 'closed')) return z
       return {
