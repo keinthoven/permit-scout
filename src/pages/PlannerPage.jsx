@@ -101,7 +101,7 @@ export default function PlannerPage() {
       {/* Soft sage hero with target trip date input */}
       <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-5 mb-5">
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-          <div className="flex-1">
+          <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wide text-emerald-700 mb-1.5">
               Target trip date (optional)
             </label>
@@ -116,9 +116,9 @@ export default function PlannerPage() {
           {tripDate && (
             <button
               onClick={() => setTripDate('')}
-              className="h-[40px] px-3 rounded-xl text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
+              className="h-[40px] px-4 rounded-xl text-sm font-medium text-emerald-800 bg-white border border-emerald-200 hover:bg-emerald-100 transition-colors"
             >
-              Clear
+              Clear date
             </button>
           )}
         </div>
