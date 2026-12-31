@@ -4,6 +4,7 @@
 //   node scripts/checkDates.mjs check       the normal check
 //   node scripts/checkDates.mjs everything  the same, for all permits today
 //   node scripts/checkDates.mjs pretend     send a made-up change, to test delivery
+//   node scripts/checkDates.mjs test-email  only send the test email, without Claude
 //   node scripts/checkDates.mjs test-ring   only prove that Claude answers
 //   node scripts/checkDates.mjs save        rewrite the saved copy (run by hand)
 
@@ -93,11 +94,12 @@ async function reportedIssues() {
 }
 const marker = (finding) => `<!-- date-check:${fingerprint(finding)} -->`
 
-// Assigning the repo's owner makes GitHub email them.
+// Mentioning the repo's owner makes GitHub email them the whole text. Assigning
+// them instead sends an email that only says "Assigned".
 const openIssue = (title, paragraphs) =>
   github('issues', {
     method: 'POST',
-    body: JSON.stringify({ title, body: paragraphs.join('\n\n'), assignees: [env.GITHUB_REPOSITORY_OWNER] }),
+    body: JSON.stringify({ title, body: [...paragraphs, `For @${env.GITHUB_REPOSITORY_OWNER}`].join('\n\n') }),
   })
 
 async function check(everything) {
@@ -158,17 +160,21 @@ const PRETEND = {
   added: [{ start: 'April 6, 2027', end: '', what: 'MADE UP FOR A TEST: overnight permits go on sale' }],
 }
 
+const testEmail = () =>
+  openIssue('[Test] Permit dates to review: Central Cascades', [
+    'This is a test of the email. The date below is made up. You can close this issue.',
+    describe(PRETEND),
+  ])
+
 const actions = {
   check: () => check(false),
   everything: () => check(true),
   pretend: async () => {
     console.log(describe(PRETEND))
     await wakeClaude('pretend', [PRETEND])
-    await openIssue('[Test] Permit dates to review: Central Cascades', [
-      'This is a test of the email. The date below is made up. You can close this issue.',
-      describe(PRETEND),
-    ])
+    await testEmail()
   },
+  'test-email': () => testEmail(),
   'test-ring': () => wakeClaude('test-ring'),
   save,
 }
