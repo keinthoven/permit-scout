@@ -3,6 +3,7 @@ import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
 import MonthCalendar from './MonthCalendar'
+import PhotoDialog from './PhotoDialog'
 import { bookingSteps, bookingUrl, linkLosesDate } from '../booking'
 import { calendarCell, openDayCounts } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
@@ -63,6 +64,8 @@ export default function TrailheadGrid({
   // The zone in the calendar, or null for the whole permit.
   const [calendarZone, setCalendarZone] = useState(null)
   const calendarRef = useRef(null)
+  // The zone whose photo is open full size, or null.
+  const [photoZone, setPhotoZone] = useState(null)
 
   const imageUrls = useMemo(
     () =>
@@ -102,7 +105,7 @@ export default function TrailheadGrid({
   ).length
   const totalZones = zones.length
   const failed = zonesForGroup.filter((z) => z.status === 'failed')
-  const groupNote = getPreset(permitId)?.groupNote
+  const { groupNote, placePhotoArea } = getPreset(permitId) ?? {}
   const notOnSale = release != null && release.phase !== 'released'
   const noun = isSites
     ? 'campsites'
@@ -137,6 +140,8 @@ export default function TrailheadGrid({
     permitId,
     selectedDate,
     openDays,
+    placePhotoArea,
+    onShowPhoto: setPhotoZone,
     onShowMonth: (zoneId) => {
       setCalendarZone(zoneId)
       calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -373,6 +378,14 @@ export default function TrailheadGrid({
         onToggle={() => setShowNotAllowed((v) => !v)}
         cardProps={cardProps}
       />
+      {photoZone && (
+        <PhotoDialog
+          zone={photoZone}
+          permitId={permitId}
+          area={placePhotoArea}
+          onClose={() => setPhotoZone(null)}
+        />
+      )}
     </div>
   )
 }

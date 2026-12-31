@@ -1,4 +1,5 @@
 import { bookingUrl, listingUrl } from '../booking'
+import { photoSearchUrl, placePhoto } from '../placePhotos'
 import { groupAvailability, groupLimitReason } from '../groupFit'
 
 const GRADIENTS = [
@@ -112,6 +113,8 @@ export default function TrailheadCard({
   gradientIndex,
   openDays,
   onShowMonth,
+  placePhotoArea,
+  onShowPhoto,
 }) {
   const {
     name,
@@ -127,6 +130,11 @@ export default function TrailheadCard({
     quotaUnit,
     capacityLabel,
   } = zone
+  const photo = placePhotoArea ? placePhoto(permitId, zone.id) : null
+  // Tall enough to see the place. Cards without a photo match the ones beside
+  // them, and stay short in a phone's single column.
+  const headerHeight = photo ? 'h-36' : placePhotoArea ? 'h-20 sm:h-36' : 'h-20'
+  const headerUrl = placePhotoArea ? photo?.smallUrl : imageUrl
   const availability = groupAvailability(zone, groupSize)
   const isNotAllowed = groupLimitReason(zone, groupSize) !== null
   const gradient = GRADIENTS[gradientIndex % GRADIENTS.length]
@@ -169,11 +177,12 @@ export default function TrailheadCard({
       }`}
     >
       {/* Image / gradient header */}
-      <div className={`relative h-20 bg-gradient-to-br ${gradient}`}>
-        {imageUrl && (
+      <div className={`relative ${headerHeight} bg-gradient-to-br ${gradient}`}>
+        {headerUrl && (
           <img
-            src={imageUrl}
-            alt={name}
+            src={headerUrl}
+            alt={photo?.caption ?? name}
+            loading="lazy"
             className="absolute inset-0 w-full h-full object-cover"
             onError={(e) => {
               e.target.style.display = 'none'
@@ -181,15 +190,47 @@ export default function TrailheadCard({
           />
         )}
         {/* Overlay so text is always readable */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/50 to-black/25" />
+        <div
+          className={`absolute inset-0 bg-gradient-to-t ${
+            photo ? 'from-black/85 via-black/40 to-transparent' : 'from-black/75 via-black/50 to-black/25'
+          }`}
+        />
         <div className="absolute bottom-0 left-0 right-0 px-3 py-2 flex items-end justify-between gap-2">
           <h3 className="text-white font-bold text-sm leading-snug drop-shadow">{name}</h3>
           <Badge zone={zone} groupSize={groupSize} />
         </div>
+        {/* Mouse shortcut for the photo button below. */}
+        {photo && (
+          <button
+            onClick={() => onShowPhoto(zone)}
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 w-full cursor-zoom-in"
+          />
+        )}
       </div>
 
       {/* Body */}
       <div className="p-3 flex-1 flex flex-col gap-2">
+        {photo && (
+          <button
+            onClick={() => onShowPhoto(zone)}
+            className="text-xs font-medium text-green-700 hover:underline text-left"
+          >
+            See photo: {photo.caption}
+          </button>
+        )}
+        {placePhotoArea && !photo && (
+          <a
+            href={photoSearchUrl({ permitId, zone, area: placePhotoArea })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-green-700 hover:underline"
+          >
+            Search for photos →
+          </a>
+        )}
+
         {notice && <p className="text-amber-700 text-xs leading-relaxed">{notice}</p>}
 
         {description && (
