@@ -34,8 +34,8 @@ npm run build
 saved copy in `scripts/saved-dates.json`. It checks every permit on Mondays, and
 yearly releases that are due soon every day. If nothing changed, it stops there.
 If something did, it starts the "Permit date change" task in Claude, which opens
-a pull request to review, and it logs the change as a GitHub issue so it is only
-reported once.
+a pull request to review, and it opens a GitHub issue assigned to the owner, which
+makes GitHub email them and means each change is only reported once.
 
 - The code that starts the Claude task is the repository secret
   `CLAUDE_DATE_CHECK_CODE`. Replace it every November, or straight away if it may
