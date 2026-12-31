@@ -1,6 +1,12 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
 import { AREAS, PERMIT_TYPE_LABELS, REGIONS } from '../areas'
-import AreaCard, { PERMIT_TYPE_STYLES, REGION_GRADIENTS, areaUrgency, URGENCY_RANK } from '../components/AreaCard'
+import AreaCard, {
+  PERMIT_TYPE_STYLES,
+  REGION_GRADIENTS,
+  SeasonBarKey,
+  URGENCY_RANK,
+  areaUrgency,
+} from '../components/AreaCard'
 import {
   TODAY_STATUSES,
   TODAY_STYLES,
@@ -182,6 +188,12 @@ export default function PlannerPage() {
           </select>
         </label>
       </div>
+
+      {!tripDate && (
+        <div className="mb-4">
+          <SeasonBarKey />
+        </div>
+      )}
 
       {/* Area grid */}
       {filtered.length > 0 ? (
