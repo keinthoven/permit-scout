@@ -102,6 +102,12 @@ describe('season bar', () => {
     expect(desolation.open[0].from).toBeCloseTo(desolation.today)
     expect(desolation.open[0].to).toBeGreaterThan(desolation.seasons[0].from)
   })
+  it('moves the start of the Desolation quota season with Memorial Day', () => {
+    const label = (now) => bar('233261', now).seasonLabel
+    expect(label('2027-09-30T12:00:00-07:00')).toBe('Quota season: May 28 – Sep 30')
+    expect(label('2027-10-01T12:00:00-07:00')).toBe('Quota season: May 26 – Sep 30') // 2028
+    expect(label('2029-01-01T12:00:00-08:00')).toBe('Quota season: May 25 – Sep 30')
+  })
   it('covers the whole year for permits with no set season', () => {
     expect(bar('4675343')).toMatchObject({ seasonLabel: 'Permit season: year-round', seasons: [{ from: 0, to: 100 }] })
   })

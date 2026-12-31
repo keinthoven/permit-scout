@@ -31,6 +31,13 @@ group('date check', () => {
     expect(() => read('<p>Rewritten</p>')).toThrow()
   })
 
+  it('reads a quota season that is only given as text', () => {
+    const quota_details = '<p>The quota season is from the <b>Friday before Memorial Day to September 30</b> each year.</p><p>Quota season permits are issued in person.</p>'
+    expect(readDates({ payload: { name: 'x', description: { quota_details } } })).toEqual([
+      { start: '', end: '', what: 'The quota season is from the Friday before Memorial Day to September 30 each year.' },
+    ])
+  })
+
   it('ignores order, spacing and markup', () => {
     const list = (dates) => readDates({ payload: { name: 'x', important_dates: dates } })
     const a = { start_date: 'May 1, 2027', end_date: '', description: '<b>Season</b>  opens' }
