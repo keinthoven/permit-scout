@@ -224,7 +224,7 @@ export const AREAS = [
     season: { start: 'May 1', end: 'Nov 1' },
     tags: ['sierra', 'overnight', 'popular', 'jmt', 'east side'],
     notes:
-      'Single forest-wide permit covers all overnight wilderness entry on the Inyo NF — including John Muir, Ansel Adams, Hoover (south), Inyo Mountains, White Mountain, South Sierra, and Golden Trout Wildernesses. Mt. Whitney has a separate lottery.',
+      'Single forest-wide permit covers all overnight wilderness entry on the Inyo NF — including John Muir, Ansel Adams, Hoover (south), Inyo Mountains, White Mountains, South Sierra, and Golden Trout Wildernesses. Mt. Whitney has a separate lottery.',
     subLocations: [
       {
         id: 'inyo-nf-permit',

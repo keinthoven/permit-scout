@@ -11,9 +11,7 @@ describe('December 29, 2026', () => {
   it('shows how far ahead rolling permits are on sale', () => {
     const inyo = book('233262')
     expect(inyo).toMatchObject({ status: 'on-sale', headline: 'Booking through June 29' })
-    expect(inyo.lines[0]).toBe('June 30 opens tomorrow at 7 AM PT. Dates on sale may already be full.')
-    expect(inyo.bar).toMatchObject({ start: 'May 1', end: 'Nov 1', left: 0 })
-    expect(Math.round(inyo.bar.width)).toBe(32)
+    expect(inyo.lines).toEqual(['June 30 opens tomorrow at 7 AM PT.', 'Dates on sale may already be full.'])
   })
   it('does not count a date as on sale on its opening day when no hour is published', () => {
     const sierra = book('445858')
@@ -26,9 +24,9 @@ describe('December 29, 2026', () => {
       status: 'lottery-open',
       headline: 'Apply by Jan 2 for June 20–26',
       lines: [
-        'Earlier dates: leftovers are first come, first served through June 12.',
         'Leftovers for June 13–19 open Jan 1 at 9 AM PT.',
         'Next lottery opens Jan 3 for June 27 – July 3.',
+        'Earlier dates: leftovers are first come, first served through June 12.',
       ],
     })
     expect(book('4675337').headline).toBe('Apply by Jan 1 at 5 PM MST for May 1–31')
@@ -70,7 +68,6 @@ describe('later in the year', () => {
     const b = book('445857', '2027-07-15T12:00:00-07:00')
     expect(b.headline).toBe('Booking through Sep 25')
     expect(b.lines[0]).toContain('2028 season starts opening Nov 28 at 7 AM PT.')
-    expect(b.bar.left + b.bar.width).toBeCloseTo(100)
     expect(book('445857', '2027-10-05T12:00:00-07:00').headline).toBe('2028 season starts opening Nov 28')
   })
   it('does not claim an unconfirmed release happened', () => {
@@ -85,4 +82,40 @@ describe('later in the year', () => {
       }
     }
   }, 30000)
+})
+
+describe('season bar', () => {
+  // Position of a date on a bar that starts December 1, 2026
+  const dec = (ymd) => ((Date.parse(ymd) - Date.parse('2026-12-01')) / (365 * 86400000)) * 100
+  const bar = (rule, now) => book(rule, now).timeline
+
+  it('fills the part of the season that is on sale', () => {
+    const inyo = bar('233262')
+    expect(inyo.months.join('')).toBe('DJFMAMJJASON')
+    expect(inyo.today).toBeCloseTo(dec('2026-12-29'))
+    expect(inyo.seasons).toEqual([{ from: dec('2027-05-01'), to: dec('2027-11-02') }])
+    expect(inyo.open).toEqual([{ from: dec('2027-05-01'), to: dec('2027-06-30') }])
+  })
+  it('shows a quota season even when dates outside it can be booked', () => {
+    const desolation = bar('233261')
+    expect(desolation.seasonLabel).toBe('Quota season: May 28 – Sep 30')
+    expect(desolation.open[0].from).toBeCloseTo(desolation.today)
+    expect(desolation.open[0].to).toBeGreaterThan(desolation.seasons[0].from)
+  })
+  it('covers the whole year for permits with no set season', () => {
+    expect(bar('4675343')).toMatchObject({ seasonLabel: 'Permit season: year-round', seasons: [{ from: 0, to: 100 }] })
+  })
+  it('has no season for walk-up permits', () => {
+    const walkUp = bookableToday({ walkUp: { label: 'x', detail: 'y' } }, DEC_29)
+    expect(walkUp.timeline).toMatchObject({ seasonLabel: '', seasons: [], open: [], lottery: [] })
+  })
+  it('marks dates with an open lottery apart from bookable ones', () => {
+    expect(bar('445859').lottery).toEqual([{ from: dec('2027-06-20'), to: dec('2027-06-27') }])
+  })
+  it('does not fill in a release nobody confirmed', () => {
+    expect(bar('4675311', '2027-04-20T12:00:00-07:00').open).toEqual([])
+  })
+  it('shows the rest of this season and the start of the next one', () => {
+    expect(bar('233262', '2027-08-15T12:00:00-07:00').seasons).toHaveLength(2)
+  })
 })

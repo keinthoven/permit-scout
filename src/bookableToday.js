@@ -6,20 +6,21 @@
 //   status:   'on-sale' | 'lottery-open' | 'not-yet' | 'no-booking'
 //   title:    small status line, e.g. "On sale now"
 //   headline: the answer, e.g. "Booking through June 29"
-//   bar:      how much of the season is on sale, or null
-//   lines:    supporting text
+//   lines:    supporting text, with the next opening first
 //   rule:     small print
+//   timeline: the season bar, see timelineFor()
 //   sortDate: orders cards inside a group (next deadline or opening)
 
 import { RELEASE_RULES, addDays, clockIn, daysUntil, formatTime, getRelease } from './releaseRules'
+import { localToday } from './bookingCalculator'
 
 export const TODAY_STATUSES = ['on-sale', 'lottery-open', 'not-yet', 'no-booking']
 
 export const TODAY_STYLES = {
-  'on-sale': { label: 'On sale now', text: 'text-emerald-700', dot: 'bg-emerald-500', badge: 'bg-emerald-200 text-emerald-900', mapFill: '#34D399' },
-  'lottery-open': { label: 'Lottery open now', text: 'text-amber-700', dot: 'bg-amber-500', badge: 'bg-amber-200 text-amber-900', mapFill: '#FBBF24' },
-  'not-yet': { label: 'Not on sale yet', text: 'text-stone-600', dot: 'bg-stone-400', badge: 'bg-stone-200 text-stone-700', mapFill: '#A8A29E' },
-  'no-booking': { label: 'Walk-up', text: 'text-sky-700', dot: 'bg-sky-400', badge: 'bg-sky-200 text-sky-900', mapFill: '#7DD3FC' },
+  'on-sale': { label: 'On sale now', badge: 'bg-emerald-200 text-emerald-900', mapFill: '#34D399' },
+  'lottery-open': { label: 'Lottery open now', badge: 'bg-amber-200 text-amber-900', mapFill: '#FBBF24' },
+  'not-yet': { label: 'Not on sale yet', badge: 'bg-stone-200 text-stone-700', mapFill: '#A8A29E' },
+  'no-booking': { label: 'Walk-up', badge: 'bg-sky-200 text-sky-900', mapFill: '#7DD3FC' },
 }
 
 const MONTHS = ['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -125,14 +126,17 @@ function computeToday(permitId, now) {
     drawing &&
     `Leftovers ${forDates(drawing)} open ${relativeDay(drawing.actionDate)}${formatTime(rule.leftoverTime, timezone)}.`
 
+  // A year nobody confirmed is not shown as bookable.
+  const timeline = timelineFor(today, rule, groups.filter((g) => !isUnconfirmed(g)))
+
   const card = (status, headline, lines, extra = {}) => ({
     status,
     title: TODAY_STYLES[status].label,
     headline,
-    bar: null,
     lines: [...lines, rule.note].filter(Boolean),
     rule: ruleText(rule),
     sortDate: '',
+    timeline,
     ...extra,
   })
 
@@ -145,10 +149,10 @@ function computeToday(permitId, now) {
       'lottery-open',
       `Apply ${deadline} ${forDates(lottery)}`,
       [
-        released.length > 0 &&
-          `Earlier dates: leftovers are first come, first served through ${day(released.at(-1).end)}.`,
         leftoverLine(),
         nextLine(),
+        released.length > 0 &&
+          `Earlier dates: leftovers are first come, first served through ${day(released.at(-1).end)}.`,
       ],
       { sortDate: closes }
     )
@@ -166,20 +170,12 @@ function computeToday(permitId, now) {
         { title: 'Not confirmed', sortDate: today }
       )
     }
-    const bar =
-      season && !isLottery
-        ? seasonBar(`${year}-${season.start}`, `${year}-${season.end}`, last, monthDay)
-        : null
-    return card(
-      'on-sale',
-      `Booking through ${day(last.end)}`,
-      [
-        isLottery && 'These are lottery leftovers, first come, first served.',
-        leftoverLine(),
-        [nextLine(), 'Dates on sale may already be full.'].filter(Boolean).join(' '),
-      ],
-      { bar }
-    )
+    return card('on-sale', `Booking through ${day(last.end)}`, [
+      leftoverLine(),
+      nextLine(),
+      'Dates on sale may already be full.',
+      isLottery && 'These are lottery leftovers, first come, first served.',
+    ])
   }
 
   if (drawing) {
@@ -242,14 +238,40 @@ function countdown(ymd, time, rule, now) {
   return `${hour ? `${hour}, ` : ''}${days} days from now`
 }
 
-function seasonBar(start, end, onSale, label) {
-  const position = (ymd) => ((Date.parse(ymd) - Date.parse(start)) / (Date.parse(end) - Date.parse(start))) * 100
-  const left = Math.max(0, position(onSale.start))
+// The 12 months from the start of this one, for the season bar. Positions run
+// from 0 to 100.
+//   seasons: the permit season, or the whole year if it has no set season
+//   open:    entry dates that can be booked today
+//   lottery: entry dates with a lottery open today
+function timelineFor(today, rule, groups = []) {
+  const start = `${today.slice(0, 7)}-01`
+  const startYear = Number(start.slice(0, 4))
+  const end = `${startYear + 1}${start.slice(4)}`
+  const at = (ymd) =>
+    ((Date.parse(ymd) - Date.parse(start)) / (Date.parse(end) - Date.parse(start))) * 100
+  const spans = (ranges) =>
+    ranges
+      .map((r) => ({ from: Math.max(0, at(r.start)), to: Math.min(100, at(addDays(r.end, 1))) }))
+      .filter((r) => r.to > r.from)
+
+  const season = rule?.quotaSeason ?? rule?.season
+  const seasonLabel = season
+    ? `${rule.quotaSeason ? 'Quota' : 'Permit'} season: ${monthDay(season.start)} – ${monthDay(season.end)}`
+    : rule
+      ? 'Permit season: year-round'
+      : ''
+  const seasonSpans = () =>
+    season
+      ? spans([startYear, startYear + 1].map((y) => ({ start: `${y}-${season.start}`, end: `${y}-${season.end}` })))
+      : [{ from: 0, to: 100 }]
+  const inPhase = (phase) => spans(groups.filter((g) => g.phase === phase))
   return {
-    start: label(start.slice(5)),
-    end: label(end.slice(5)),
-    left,
-    width: Math.max(1, position(onSale.end) - left),
+    months: Array.from({ length: 12 }, (_, i) => MONTHS[(Number(today.slice(5, 7)) - 1 + i) % 12][0]),
+    today: at(today),
+    seasonLabel,
+    seasons: rule ? seasonSpans() : [],
+    open: inPhase('released'),
+    lottery: inPhase('lottery-open'),
   }
 }
 
@@ -259,10 +281,10 @@ export function bookableToday(sub, now = new Date()) {
       status: 'no-booking',
       title: sub.walkUp.unconfirmed ? 'Not confirmed' : TODAY_STYLES['no-booking'].label,
       headline: sub.walkUp.label,
-      bar: null,
       lines: [sub.walkUp.detail],
       rule: '',
       sortDate: '',
+      timeline: timelineFor(localToday(now)),
     }
   }
   return computeToday(sub.rule, now)

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { PERMIT_TYPE_LABELS } from '../areas'
-import { TODAY_STYLES } from '../bookableToday'
 import { computeBooking, URGENCY_STYLES } from '../bookingCalculator'
 
 // Soft pastel badge styles for the permit-type chip
-const PERMIT_TYPE_STYLES = {
+export const PERMIT_TYPE_STYLES = {
   quota: 'bg-sky-100 text-sky-800',
   lottery: 'bg-amber-100 text-amber-800',
   'self-issue': 'bg-emerald-100 text-emerald-800',
@@ -83,44 +82,94 @@ function TripDateRow({ sub, tripDate }) {
   )
 }
 
-function SeasonBar({ bar }) {
+const STRIPES = 'repeating-linear-gradient(135deg, #57534e 0 2px, #fff 2px 5px)'
+
+// Keep in step with SeasonBar
+const BAR_KEY = [
+  ['Today', 'w-0.5 h-4 bg-stone-600'],
+  ['Bookable now', 'w-6 h-3 rounded-sm bg-stone-600'],
+  ['Lottery open', 'w-6 h-3 border border-stone-600', STRIPES],
+  ['Permit season', 'w-6 h-3 rounded-sm border border-stone-600 bg-white'],
+  ['Outside permit season', 'w-6 border-t border-stone-400'],
+]
+
+export function SeasonBarKey() {
   return (
-    <div className="mt-2 mb-1.5">
-      <div
-        role="img"
-        aria-label={`Share of the ${bar.start} to ${bar.end} season on sale`}
-        className="relative h-1.5 rounded-full bg-stone-200 overflow-hidden"
-      >
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-600">
+      {BAR_KEY.map(([label, shape, background]) => (
+        <span key={label} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={shape} style={{ background }} />
+          {label}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// The box is the permit season and the thin line is the rest of the year.
+// Dates that can be booked now are filled in on both.
+function SeasonBar({ timeline }) {
+  const { months, today, seasonLabel, seasons, open, lottery } = timeline
+  const place = ({ from, to }) => ({ left: `${from}%`, width: `${to - from}%` })
+  const inSeason = (span) =>
+    seasons
+      .map((s) => ({ from: Math.max(s.from, span.from), to: Math.min(s.to, span.to) }))
+      .filter((s) => s.to > s.from)
+  const layer = (spans, className, style) =>
+    spans.map((s) => (
+      <div key={s.from} className={`absolute ${className}`} style={{ ...place(s), ...style }} />
+    ))
+
+  return (
+    <div
+      role="img"
+      aria-label={seasonLabel || 'No permit season'}
+      className="mt-3"
+    >
+      <div className="relative h-3">
         <div
-          className="absolute inset-y-0 rounded-full bg-emerald-500"
-          style={{ left: `${bar.left}%`, width: `${bar.width}%` }}
+          className={`absolute inset-x-0 top-1/2 border-t border-stone-400 ${
+            seasons.length ? '' : 'border-dashed'
+          }`}
+        />
+        {layer(open, 'top-1/2 -mt-px h-[3px] bg-stone-600')}
+        {layer(seasons, 'inset-y-0 rounded-sm border border-stone-600 bg-white')}
+        {layer(open.flatMap(inSeason), 'inset-y-0 rounded-sm bg-stone-600')}
+        {layer(lottery.flatMap(inSeason), 'inset-y-0 border border-stone-600', { background: STRIPES })}
+        <div
+          className="absolute -inset-y-1 w-0.5 -ml-px bg-stone-600 ring-2 ring-stone-50"
+          style={{ left: `${today}%` }}
         />
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-stone-500">
-        <span>{bar.start}</span>
-        <span>{bar.end}</span>
+      <div className="mt-1.5 grid grid-cols-12 text-[11px] text-stone-500">
+        {months.map((m, i) => (
+          <span key={i}>{m}</span>
+        ))}
       </div>
     </div>
   )
 }
 
 // Without a trip date: what can be booked today.
-function TodayRow({ sub, today }) {
-  const style = TODAY_STYLES[today.status]
+function TodayRow({ sub, today, showDetails }) {
+  const { headline, lines, rule, timeline } = today
+  const [next, ...more] = lines
+  const details = [
+    ...more,
+    rule,
+    timeline.seasonLabel && `${timeline.seasonLabel}.`,
+  ].filter(Boolean)
 
   return (
     <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-      <h4 className="font-medium text-stone-700 text-[13px] leading-tight mb-2">{sub.name}</h4>
-      <p className={`flex items-center gap-1.5 text-xs font-semibold ${style.text}`}>
-        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${style.dot}`} />
-        {today.title}
-      </p>
-      <p className="mt-0.5 text-lg font-semibold leading-snug text-stone-800">{today.headline}</p>
-      {today.bar && <SeasonBar bar={today.bar} />}
-      {today.lines.map((line) => (
-        <p key={line} className="text-xs text-stone-600 mt-1">{line}</p>
-      ))}
-      {today.rule && <p className="mt-2 text-[11px] text-stone-500">{today.rule}</p>}
+      <h4 className="text-xs text-stone-600 leading-tight">{sub.name}</h4>
+      <p className="mt-1 text-base font-semibold leading-snug text-stone-800">{headline}</p>
+      <SeasonBar timeline={timeline} />
+      {next && <p className="mt-1.5 text-xs text-stone-600">{next}</p>}
+      {showDetails &&
+        details.map((line) => (
+          <p key={line} className="mt-1 text-xs text-stone-500">{line}</p>
+        ))}
       <ListingLink sub={sub} />
     </div>
   )
@@ -146,7 +195,7 @@ export default function AreaCard({ area, tripDate, today }) {
               {name}
             </h3>
             <p className="text-[11px] text-stone-600/80 mt-0.5">
-              {state} · {region} · {seasonText}
+              {state} · {region}{tripDate && ` · ${seasonText}`}
             </p>
           </div>
           <span
@@ -157,7 +206,7 @@ export default function AreaCard({ area, tripDate, today }) {
         </div>
 
         {/* Optional details toggle — keeps notes available without cluttering */}
-        {notes && (
+        {(notes || !tripDate) && (
           <button
             onClick={() => setShowNotes((v) => !v)}
             className="mt-2 text-[11px] text-stone-700/70 hover:text-stone-900"
@@ -176,7 +225,7 @@ export default function AreaCard({ area, tripDate, today }) {
           tripDate ? (
             <TripDateRow key={sub.id} sub={sub} tripDate={tripDate} />
           ) : (
-            <TodayRow key={sub.id} sub={sub} today={today.subs[sub.id]} />
+            <TodayRow key={sub.id} sub={sub} today={today.subs[sub.id]} showDetails={showNotes} />
           )
         )}
       </div>

@@ -15,6 +15,8 @@
 //
 // Fields any rule can have:
 //   season         entry dates the rule covers
+//   quotaSeason    dates with a quota, when permits can be booked outside them too.
+//                  Only draws the season bar
 //   offSeason      set only if dates outside the season can't be booked online
 //   offSeasonNote  shown in the Trip Planner for dates outside the season
 //   later          a second batch: { what, daysAhead, time, season? }
@@ -30,8 +32,15 @@ const ZONE_LABELS = { [PT]: 'PT', [MT]: 'MT', [CT]: 'CT', [MST]: 'MST' }
 
 export const RELEASE_RULES = {
   // Desolation. Outside quota season permits are unlimited but still open
-  // 6 months ahead, so there is no season limit here.
-  233261: { type: 'months-ahead', months: 6, time: null, timezone: PT },
+  // 6 months ahead, so there is no season limit here. The quota starts the
+  // Friday before Memorial Day, so its date changes each year.
+  233261: {
+    type: 'months-ahead',
+    months: 6,
+    time: null,
+    timezone: PT,
+    quotaSeason: { start: '05-28', end: '09-30' },
+  },
   // Inyo NF
   233262: {
     type: 'months-ahead',
@@ -48,6 +57,7 @@ export const RELEASE_RULES = {
     months: 6,
     time: null,
     timezone: PT,
+    quotaSeason: { start: '06-15', end: '10-15' },
     later: {
       what: 'About 50% of the quota is',
       daysAhead: 3,
