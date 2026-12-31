@@ -4,14 +4,17 @@ import { photoSearchUrl, placePhoto } from './placePhotos'
 
 const DESOLATION = '233261'
 const YOSEMITE = '445859'
+const INYO = '233262'
 const desolationIds = Array.from({ length: 100 }, (_, i) => String(270 + i))
 const yosemiteIds = Array.from({ length: 80 }, (_, i) => String(44585900 + i))
+const inyoIds = [...Array.from({ length: 100 }, (_, i) => String(424 + i)), '4951', '4952']
 const searched = (args) => new URL(photoSearchUrl(args)).searchParams.get('q')
 
 describe('placePhoto', () => {
   it.each([
     [DESOLATION, desolationIds, 24],
     [YOSEMITE, yosemiteIds, 41],
+    [INYO, inyoIds, 48],
   ])('has saved files and a full credit for every photo in %s', (permitId, ids, count) => {
     const photos = ids.map((id) => placePhoto(permitId, id)).filter(Boolean)
     expect(photos).toHaveLength(count)
@@ -28,7 +31,7 @@ describe('placePhoto', () => {
   it('matches the zone within its own permit', () => {
     expect(placePhoto(DESOLATION, '344').caption).toBe('Susie Lake')
     expect(placePhoto(DESOLATION, 344).caption).toBe('Susie Lake')
-    expect(placePhoto('233262', '344')).toBeNull()
+    expect(placePhoto(INYO, '344')).toBeNull()
   })
 
   it('returns null where no photo has been matched', () => {
