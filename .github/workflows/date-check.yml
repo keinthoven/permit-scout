@@ -9,7 +9,7 @@ on:
       mode:
         description: What to run
         type: choice
-        options: [everything, test-ring, pretend]
+        options: [everything, test-ring, test-email, pretend]
 
 permissions:
   contents: read
