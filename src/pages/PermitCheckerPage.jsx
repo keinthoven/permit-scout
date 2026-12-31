@@ -1,28 +1,27 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo, useRef } from 'react'
 import SearchPanel from '../components/SearchPanel'
 import TrailheadGrid from '../components/TrailheadGrid'
-import {
-  extractPermitId,
-  getPermitAvailability,
-  getPermitInfo,
-  getYosemiteContent,
-  getYosemiteAvailability,
-  getPermitItineraryContent,
-  getPermitItineraryAvailability,
-  NOT_RESPONDING,
-} from '../api'
-import { getPreset } from '../presets'
-import { normalizeRecgov, normalizeYosemite, normalizeRmnp } from '../normalize'
-import { applyRelease } from '../releaseRules'
+import { extractPermitId } from '../api'
+import { localToday } from '../bookingCalculator'
+import { daysOf, loadMonth, retryFailed, shiftMonth } from '../monthData'
 
 export default function PermitCheckerPage() {
   const [permitInput, setPermitInput] = useState('233261')
   const [selectedDate, setSelectedDate] = useState('')
   const [groupSize, setGroupSize] = useState(1)
+  // The loaded month and the day being shown: { month, date }.
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [activePermitId, setActivePermitId] = useState(null)
+  const [monthLoading, setMonthLoading] = useState(false)
+  const [monthError, setMonthError] = useState(null)
+  const [retrying, setRetrying] = useState(false)
+  // Goes up with each load, so a slow answer can't replace a newer one.
+  const latestLoad = useRef(0)
+
+  const month = results?.month
+  const days = useMemo(() => (month?.accessible ? daysOf(month) : []), [month])
+  const day = days.find((d) => d.date === results?.date)
 
   const handleSearch = useCallback(async () => {
     const permitId = extractPermitId(permitInput)
@@ -35,128 +34,59 @@ export default function PermitCheckerPage() {
       return
     }
 
+    const load = ++latestLoad.current
     setLoading(true)
+    setMonthLoading(false)
+    setRetrying(false)
     setError(null)
+    setMonthError(null)
     setResults(null)
-
     try {
-      const preset = getPreset(permitId)
-
-      if (preset?.apiType === 'permitinyo') {
-        const [content, availability] = await Promise.all([
-          getYosemiteContent(permitId),
-          getYosemiteAvailability(permitId, selectedDate),
-        ])
-
-        if (!content) {
-          setError('Permit not found. Double-check your permit ID.')
-          return
-        }
-
-        setResults({
-          date: selectedDate,
-          ...applyRelease(availability ? normalizeYosemite(content, availability, selectedDate, preset.walkUp) : [], permitId, selectedDate),
-          permitName: content.name,
-          media: (preset.images || []).map((url) => ({ url })),
-          mapImage: preset.mapImage || null,
-          mapEmbed: preset.mapEmbed || null,
-          showFilters: true,
-          accessible: !!availability,
-        })
-        setActivePermitId(permitId)
-      } else if (preset?.apiType === 'permititinerary') {
-        const content = await getPermitItineraryContent(permitId)
-        if (!content) {
-          setError('Permit not found. Double-check your permit ID.')
-          return
-        }
-
-        const visibleIds = Object.entries(content.divisions || {})
-          .filter(([, div]) => !div.is_hidden)
-          .map(([id]) => id)
-
-        const perDivision = await getPermitItineraryAvailability(
-          permitId,
-          visibleIds,
-          selectedDate
-        )
-
-        if (!Object.values(perDivision).some(Boolean)) {
-          setError(NOT_RESPONDING)
-          return
-        }
-
-        setResults({
-          date: selectedDate,
-          ...applyRelease(normalizeRmnp(content, perDivision, selectedDate), permitId, selectedDate),
-          permitName: content.name,
-          media: (preset.images || []).map((url) => ({ url })),
-          mapImage: preset.mapImage || null,
-          mapEmbed: preset.mapEmbed || null,
-          showFilters: true,
-          accessible: true,
-          source: { permitId, content, perDivision }, // for retrying failed campsites
-        })
-        setActivePermitId(permitId)
-      } else {
-        const [availability, info] = await Promise.all([
-          getPermitAvailability(permitId, selectedDate),
-          getPermitInfo(permitId),
-        ])
-
-        const hasZones = info && Object.keys(info.zoneNames).length > 0
-        if (!hasZones && !availability) {
-          // The permit may exist on one of Recreation.gov's newer systems.
-          const content = await getYosemiteContent(permitId)
-          if (content) {
-            setResults({ accessible: false, unsupported: true, permitId, permitName: content.name })
-            return
-          }
-          if (!info) {
-            setError('Permit not found. Double-check your permit ID.')
-            return
-          }
-        }
-
-        setResults({
-          date: selectedDate,
-          ...applyRelease(availability ? normalizeRecgov(availability, info?.zoneNames, selectedDate, preset) : [], permitId, selectedDate),
-          permitName: info?.name || preset?.name,
-          media: (preset?.images || info?.photos || []).map((url) => ({ url })),
-          mapImage: preset?.mapImage || null,
-          mapEmbed: preset?.mapEmbed || null,
-          showFilters: false,
-          accessible: !!availability,
-        })
-        setActivePermitId(permitId)
-      }
+      const loaded = await loadMonth(permitId, selectedDate, { fresh: true })
+      if (load === latestLoad.current) setResults({ month: loaded, date: selectedDate })
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.')
+      if (load === latestLoad.current) setError(err.message || 'Something went wrong. Please try again.')
     } finally {
-      setLoading(false)
+      if (load === latestLoad.current) setLoading(false)
     }
   }, [permitInput, selectedDate])
 
-  const handleRetryFailed = useCallback(async () => {
-    const { source, date } = results
-    const { permitId, content, perDivision } = source
-    const pending = { ...results, retrying: true }
-    setResults(pending)
+  const showDate = (date) => {
+    setSelectedDate(date)
+    setResults((current) => ({ ...current, date }))
+  }
 
-    const failedIds = Object.keys(perDivision).filter((id) => !perDivision[id])
-    const merged = {
-      ...perDivision,
-      ...(await getPermitItineraryAvailability(permitId, failedIds, date)),
+  // Loads a month for the permit on screen, keeping the current one until the
+  // new one arrives.
+  async function changeMonth(date, options) {
+    const load = ++latestLoad.current
+    setMonthLoading(true)
+    setRetrying(false)
+    setMonthError(null)
+    try {
+      const loaded = await loadMonth(month.permitId, date, options)
+      if (load !== latestLoad.current) return
+      if (loaded.accessible) {
+        setResults({ month: loaded, date })
+        setSelectedDate(date)
+      } else {
+        setMonthError("Recreation.gov didn't return availability for that month.")
+      }
+    } catch (err) {
+      if (load === latestLoad.current) setMonthError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      if (load === latestLoad.current) setMonthLoading(false)
     }
+  }
 
-    const updated = {
-      ...results,
-      ...applyRelease(normalizeRmnp(content, merged, date), permitId, date),
-      source: { permitId, content, perDivision: merged },
-    }
-    // Drop the answer if a new search has replaced these results.
-    setResults((current) => (current === pending ? updated : current))
-  }, [results])
+  async function handleRetryFailed() {
+    setRetrying(true)
+    const load = latestLoad.current
+    const updated = await retryFailed(month)
+    if (load !== latestLoad.current) return
+    setResults((current) => ({ ...current, month: updated }))
+    setRetrying(false)
+  }
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -184,31 +114,43 @@ export default function PermitCheckerPage() {
         </div>
       )}
 
-      {results && !loading && results.accessible && (
+      {day && !loading && (
         <TrailheadGrid
-          zones={results.zones || []}
-          permitName={results.permitName}
-          facilityMedia={results.media}
-          release={results.release}
-          selectedDate={results.date}
+          key={month.permitId}
+          zones={day.zones}
+          release={day.release}
+          selectedDate={day.date}
+          permitName={month.permitName}
+          facilityMedia={month.media}
           groupSize={groupSize}
-          permitId={activePermitId}
-          mapImage={results.mapImage}
-          mapEmbed={results.mapEmbed}
-          showFilters={results.showFilters}
-          retrying={!!results.retrying}
+          permitId={month.permitId}
+          mapImage={month.mapImage}
+          mapEmbed={month.mapEmbed}
+          showFilters={month.showFilters}
+          retrying={retrying}
           onRetryFailed={handleRetryFailed}
+          calendar={{
+            days,
+            month: month.month,
+            loadedAt: month.loadedAt,
+            today: localToday(),
+            loading: monthLoading,
+            error: monthError,
+            onSelectDate: showDate,
+            onShiftMonth: (offset) => changeMonth(shiftMonth(day.date, offset, localToday())),
+            onRefresh: () => changeMonth(day.date, { fresh: true }),
+          }}
         />
       )}
 
-      {results && !loading && results.unsupported && (
+      {month && !loading && month.unsupported && (
         <div className="mt-20 text-center text-stone-400">
           <p className="text-4xl mb-3">🏕️</p>
           <p className="font-medium text-stone-500">
-            Permit Scout can't read availability for {results.permitName || 'this permit'} yet.
+            Permit Scout can't read availability for {month.permitName || 'this permit'} yet.
           </p>
           <a
-            href={`https://www.recreation.gov/permits/${results.permitId}`}
+            href={`https://www.recreation.gov/permits/${month.permitId}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block mt-2 text-sm font-medium text-green-700 hover:underline"
@@ -218,7 +160,7 @@ export default function PermitCheckerPage() {
         </div>
       )}
 
-      {results && !loading && !results.accessible && !results.unsupported && (
+      {month && !loading && !month.accessible && !month.unsupported && (
         <div className="mt-20 text-center text-stone-400">
           <p className="text-4xl mb-3">🔒</p>
           <p className="font-medium text-stone-500">Availability data is not accessible for this permit.</p>
