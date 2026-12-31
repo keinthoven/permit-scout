@@ -30,7 +30,7 @@ function CollapsedZones({ zones, label, open, onToggle, cardProps }) {
         {open ? '▾ Hide' : '▸ Show'} {zones.length} {label}
       </button>
       {open && (
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {zones.map((zone, i) => (
             <TrailheadCard key={zone.id} zone={zone} imageUrl={null} gradientIndex={i} {...cardProps} />
           ))}
@@ -58,6 +58,7 @@ export default function TrailheadGrid({
   const [search, setSearch] = useState('')
   const [showUnavailable, setShowUnavailable] = useState(false)
   const [showNotAllowed, setShowNotAllowed] = useState(false)
+  const [showMap, setShowMap] = useState(false)
   // The zone in the calendar, or null for the whole permit.
   const [calendarZone, setCalendarZone] = useState(null)
   const calendarRef = useRef(null)
@@ -78,6 +79,7 @@ export default function TrailheadGrid({
     [zones, groupSize]
   )
 
+  const hasMap = Boolean(mapEmbed || mapImage)
   const query = search.trim().toLowerCase()
   const searched = query
     ? sorted.filter((z) => z.name.toLowerCase().includes(query))
@@ -205,39 +207,48 @@ export default function TrailheadGrid({
         />
       )}
 
-      {/* Search (entry-point heavy permits only) */}
-      {showFilters && (
-        <div className="mb-6">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${noun} by name…`}
-            className="w-full sm:max-w-sm h-[42px] px-3 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-          />
+      {/* Name search (entry-point heavy permits only) and the zone map, which
+          stays closed until asked for. An interactive embed beats an image. */}
+      {(showFilters || hasMap) && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          {showFilters && (
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`Search ${noun} by name…`}
+              className="w-full sm:max-w-sm h-[42px] px-3 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+            />
+          )}
+          {hasMap && (
+            <button
+              onClick={() => setShowMap((v) => !v)}
+              aria-expanded={showMap}
+              className="self-start sm:self-auto h-[42px] px-4 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50"
+            >
+              {showMap ? 'Hide map' : 'Show map'}
+            </button>
+          )}
         </div>
       )}
 
-      {/* Zone map (only for presets that include one). Interactive embed
-          takes precedence over static image. */}
-      {mapEmbed ? (
+      {hasMap && showMap && (
         <div className="mb-8 rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm">
-          <iframe
-            src={mapEmbed}
-            title={`${permitName || 'Permit'} zone map`}
-            className="w-full block aspect-[16/10]"
-            loading="lazy"
-          />
+          {mapEmbed ? (
+            <iframe
+              src={mapEmbed}
+              title={`${permitName || 'Permit'} zone map`}
+              className="w-full block aspect-[16/10]"
+            />
+          ) : (
+            <img
+              src={mapImage}
+              alt={`${permitName || 'Permit'} zone map`}
+              className="max-h-[78vh] w-auto mx-auto block"
+            />
+          )}
         </div>
-      ) : mapImage ? (
-        <div className="mb-8 rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm">
-          <img
-            src={mapImage}
-            alt={`${permitName || 'Permit'} zone map`}
-            className="max-h-[78vh] w-auto mx-auto block"
-          />
-        </div>
-      ) : null}
+      )}
 
       {zones.length === 0 ? (
         <div className="text-center py-20 text-stone-400">
@@ -295,7 +306,7 @@ export default function TrailheadGrid({
                     · {group.length} {group.length === 1 ? 'campsite' : 'campsites'}
                   </span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {group.map((zone) => {
                     const i = cardIndex++
                     return (
@@ -313,7 +324,7 @@ export default function TrailheadGrid({
             ))
         })()
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {available.map((zone, i) => (
             <TrailheadCard
               key={zone.id}
