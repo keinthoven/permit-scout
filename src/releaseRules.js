@@ -87,13 +87,14 @@ export const RELEASE_RULES = {
     season: { start: '05-01', end: '10-31' },
   },
   // Central Cascades
+  // TEST ONLY, DON'T MERGE: 2027 is marked confirmed from a made-up date.
   4675311: {
     type: 'annual',
     month: 4,
     firstWeekday: 2, // first Tuesday
     time: '07:00',
     timezone: PT,
-    confirmedYears: [], // add a year once Recreation.gov publishes its date
+    confirmedYears: [2027], // add a year once Recreation.gov publishes its date
     season: { start: '06-15', end: '10-15' },
     later: { what: 'About 60% of the quota is', daysAhead: 7, time: '07:00' },
   },

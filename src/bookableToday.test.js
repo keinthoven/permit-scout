@@ -40,8 +40,9 @@ describe('December 29, 2026', () => {
     expect(book('233273').headline).toBe('Lottery opens Feb 15')
   })
   it('gives no hour or countdown for an unconfirmed date', () => {
-    const b = book('4675311')
-    expect(b.headline).toBe('2027 season expected April 6')
+    expect(book('4675311').headline).toBe('2027 season opens April 6')
+    const b = book('4675311', '2027-12-29T12:00:00-08:00')
+    expect(b.headline).toBe('2028 season expected April 4')
     expect(text(b)).toContain("isn't confirmed")
     expect(text(b)).not.toMatch(/AM|days from now/)
   })
@@ -71,7 +72,7 @@ describe('later in the year', () => {
     expect(book('445857', '2027-10-05T12:00:00-07:00').headline).toBe('2028 season starts opening Nov 28')
   })
   it('does not claim an unconfirmed release happened', () => {
-    expect(book('4675311', '2027-04-20T12:00:00-07:00')).toMatchObject({ status: 'not-yet', title: 'Not confirmed' })
+    expect(book('4675311', '2028-04-20T12:00:00-07:00')).toMatchObject({ status: 'not-yet', title: 'Not confirmed' })
   })
   it('has an answer for every permit on every day', () => {
     for (let t = DEC_29.getTime(); t < at('2027-12-31T20:00:00-08:00').getTime(); t += 5 * 86400000) {
@@ -119,7 +120,7 @@ describe('season bar', () => {
     expect(bar('445859').lottery).toEqual([{ from: dec('2027-06-20'), to: dec('2027-06-27') }])
   })
   it('does not fill in a release nobody confirmed', () => {
-    expect(bar('4675311', '2027-04-20T12:00:00-07:00').open).toEqual([])
+    expect(bar('4675311', '2028-04-20T12:00:00-07:00').open).toEqual([])
   })
   it('shows the rest of this season and the start of the next one', () => {
     expect(bar('233262', '2027-08-15T12:00:00-07:00').seasons).toHaveLength(2)
