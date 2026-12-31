@@ -23,6 +23,7 @@ npm run build
 - `src/releaseRules.js`: when each permit goes on sale. Check these every season.
 - `src/areas.js`: the Trip Planner's areas.
 - `src/presets.js`: the Permit Checker's permits.
+- `src/placePhotos.js`: which photo shows each Yosemite entry point and Desolation zone, with its author and license. The images are in `public/places`, resized from the originals.
 - `src/api.js` and `src/normalize.js`: fetch Recreation.gov data and turn it into one format.
 - `src/monthData.js` and `src/calendarDay.js`: keep the downloaded month and decide what each calendar day says.
 - `scripts/fetch-shapes.mjs`: rebuilds the map shapes in `src/wildernessShapes.json`.

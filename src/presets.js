@@ -7,6 +7,10 @@
 // `images` is an optional pool of photo URLs cycled across the result cards
 // (used instead of any photos in the permit's own API response).
 //
+// `placePhotoArea` is set for permits whose cards show the actual place, from
+// placePhotos.js. Zones without a matched photo get a plain color and an image
+// search that uses this area name.
+//
 // `apiType` selects the Recreation.gov backend:
 //   - 'recgov'          — legacy /api/permits endpoints (the default)
 //   - 'permitinyo'      — /api/permitcontent + /api/permitinyo (Yosemite-style)
@@ -31,15 +35,7 @@ export const PRESETS = [
     apiType: 'recgov',
     maxGroup: 12,
     mapEmbed: 'https://caltopo.com/m/4JC9',
-    images: [
-      'https://cdn.recreation.gov/public/2018/09/21/17/52/233261_6ccfa491-d2d6-4998-ae4a-58974fd9b327_700.webp',
-      'https://cdn.recreation.gov/public/images/68571_700.webp',
-      'https://cdn.recreation.gov/public/images/68583_700.webp',
-      'https://cdn.recreation.gov/public/images/68614_700.webp',
-      'https://cdn.recreation.gov/public/images/68703_700.webp',
-      'https://cdn.recreation.gov/public/images/68764_700.webp',
-      'https://cdn.recreation.gov/public/images/68807_700.webp',
-    ],
+    placePhotoArea: 'Desolation Wilderness',
   },
   {
     id: '4675311',
@@ -61,14 +57,7 @@ export const PRESETS = [
     apiType: 'permitinyo',
     // Rasterized from the NPS Yosemite Wilderness Trailheads PDF.
     mapImage: '/yosemite-trailhead-map.jpg',
-    images: [
-      'https://cdn.recreation.gov/public/2019/04/24/13/33/2991_b3781171-16fd-49d5-ae65-3dab8e8dad81_700.webp',
-      'https://cdn.recreation.gov/public/2021/10/21/16/43/445859_15fe8254-4154-4a38-8b47-7aa848744a3f_700.webp',
-      'https://cdn.recreation.gov/public/2022/06/03/00/56/10083567_4af2cf9e-6129-48ca-a0bb-3272769f8ad9_700.webp',
-      'https://cdn.recreation.gov/public/2022/02/28/23/28/10083840_e985580d-31e5-4d71-81d2-cc8d371602a2_1440.webp',
-      'https://cdn.recreation.gov/public/2023/06/20/23/48/10083831_00dacff0-5463-4c04-a7ce-5207e4a2fc75_700.webp',
-      'https://cdn.recreation.gov/public/2025/08/05/05/50/232448_422d8aa3-1071-4e8b-984c-96c5ffca38a9_700.webp',
-    ],
+    placePhotoArea: 'Yosemite',
   },
   {
     id: '445856',
