@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
 import MonthCalendar from './MonthCalendar'
 import PhotoDialog from './PhotoDialog'
 import { bookingSteps, bookingUrl, linkLosesDate } from '../booking'
-import { calendarCell, openDayCounts } from '../calendarDay'
+import { calendarCell } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
 
@@ -63,7 +63,6 @@ export default function TrailheadGrid({
   const [showMap, setShowMap] = useState(false)
   // The zone in the calendar, or null for the whole permit.
   const [calendarZone, setCalendarZone] = useState(zones.length === 1 ? zones[0].id : null)
-  const calendarRef = useRef(null)
   // The zone whose photo is open full size, or null.
   const [photoZone, setPhotoZone] = useState(null)
 
@@ -123,8 +122,7 @@ export default function TrailheadGrid({
     day: 'numeric',
   })
 
-  const { days, today } = calendar
-  const openDays = useMemo(() => openDayCounts(days, groupSize, today), [days, groupSize, today])
+  const { today } = calendar
   const calendarZones = useMemo(
     () =>
       zones
@@ -137,13 +135,8 @@ export default function TrailheadGrid({
     groupSize,
     permitId,
     selectedDate,
-    openDays,
     placePhotoArea,
     onShowPhoto: setPhotoZone,
-    onShowMonth: (zoneId) => {
-      setCalendarZone(zoneId)
-      calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    },
   }
 
   const chosenCell =
@@ -164,8 +157,7 @@ export default function TrailheadGrid({
 
       {/* The month, with the chosen day beside it */}
       <div
-        ref={calendarRef}
-        className="scroll-mt-4 mb-8 p-3 sm:p-6 bg-white rounded-2xl shadow-sm border border-stone-200 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-6"
+        className="mb-8 p-3 sm:p-6 bg-white rounded-2xl shadow-sm border border-stone-200 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-6"
       >
         {zones.length > 0 && (
           <MonthCalendar

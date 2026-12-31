@@ -28,8 +28,9 @@ export default function PhotoDialog({ zone, permitId, area, onClose }) {
           <p>{zone.name}</p>
           <p className="text-xs text-stone-500">
             Photo:{' '}
+            {photo.author}, from{' '}
             <a href={photo.source} target="_blank" rel="noopener noreferrer" className={linkClass}>
-              {photo.author}
+              {photo.source.includes('wikimedia.org') ? 'Wikimedia Commons' : 'nps.gov'}
             </a>
             ,{' '}
             {photo.licenseUrl ? (

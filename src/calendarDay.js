@@ -105,16 +105,3 @@ export function calendarCell(day, zoneId, groupSize, today) {
     ? permitCell(day, groupSize)
     : zoneCell(day.zones.find((z) => z.id === zoneId), groupSize)
 }
-
-// Map of zone id to the number of days from today on that fit the group.
-export function openDayCounts(days, groupSize, today) {
-  const counts = new Map()
-  for (const day of days) {
-    if (day.date < today) continue
-    for (const zone of day.zones) {
-      const open = groupAvailability(zone, groupSize) === 'available'
-      counts.set(zone.id, (counts.get(zone.id) || 0) + (open ? 1 : 0))
-    }
-  }
-  return counts
-}
