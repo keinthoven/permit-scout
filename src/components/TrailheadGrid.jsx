@@ -321,7 +321,8 @@ export default function TrailheadGrid({
           </p>
         </div>
       ) : isSites ? (
-        // Site-based permits (RMNP): group by starting-point district.
+        // Permits with campsites (RMNP, Joshua Tree): group by starting-point
+        // district, with open camping zones above numbered campsites.
         (() => {
           const byDistrict = new Map()
           available.forEach((z) => {
@@ -331,7 +332,10 @@ export default function TrailheadGrid({
           })
           let cardIndex = 0
           return [...byDistrict.entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
+            .sort(
+              ([a, [zoneA]], [b, [zoneB]]) =>
+                (zoneA.quotaUnit === 'sites') - (zoneB.quotaUnit === 'sites') || a.localeCompare(b)
+            )
             .map(([district, group]) => (
               <section key={district} className="mb-8 last:mb-0">
                 <h3 className="text-sm font-semibold text-stone-500 uppercase tracking-wide mb-3">
