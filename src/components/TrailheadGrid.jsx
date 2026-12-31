@@ -3,6 +3,7 @@ import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
 import MonthCalendar from './MonthCalendar'
+import { bookingSteps, bookingUrl, linkLosesDate } from '../booking'
 import { calendarCell, openDayCounts } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
@@ -142,10 +143,13 @@ export default function TrailheadGrid({
     },
   }
 
-  // Recreation.gov resets the date in the link to today for permitinyo permits,
-  // whatever parameters it is given.
-  const linkLosesDate =
-    getPreset(permitId)?.apiType === 'permitinyo' &&
+  const chosenCell =
+    chosenZone && calendarCell({ date: selectedDate, zones, release }, calendarZone, groupSize, today)
+  const canBookChosen = chosenCell?.kind === 'open'
+  // The steps under the Book button already cover the date.
+  const showDateNote =
+    !canBookChosen &&
+    linkLosesDate(permitId) &&
     zonesForGroup.some((z) => z.status === 'open' && z.remaining > 0)
 
   return (
@@ -176,19 +180,37 @@ export default function TrailheadGrid({
           {chosenZone && (
             <p>
               <span className="font-semibold text-stone-800">{chosenZone.name}:</span>{' '}
-              {calendarCell({ date: selectedDate, zones, release }, calendarZone, groupSize, today).title}
+              {chosenCell.title}
             </p>
+          )}
+          {canBookChosen && (
+            <div>
+              <a
+                href={bookingUrl(permitId, selectedDate)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center py-2.5 rounded-xl text-sm font-semibold bg-green-800 hover:bg-green-700 text-white transition-colors"
+              >
+                Book {shortDate} →
+              </a>
+              <p className="mt-2 text-xs text-stone-500">
+                {bookingSteps({ permitId, zoneName: chosenZone.name, groupSize, shortDate })}
+              </p>
+            </div>
+          )}
+          {!chosenZone && availableForGroup > 0 && !notOnSale && (
+            <p>Pick one of the {noun} above the calendar to book it for this day.</p>
           )}
           {/* When nothing is on sale, the release details below say so. */}
           {!notOnSale && zonesForGroup.length > 0 && (
             <p>
-              <span className="text-3xl font-bold text-green-700">{availableForGroup}</span> of{' '}
+              <span className={chosenZone ? 'font-semibold' : 'text-3xl font-bold text-green-700'}>{availableForGroup}</span> of{' '}
               {zonesForGroup.length - failed.length} {noun} available for your group
             </p>
           )}
           {release && <ReleaseBanner release={release} permitId={permitId} />}
           {groupNote && groupSize > groupNote.over && <p>{groupNote.text}</p>}
-          {linkLosesDate && (
+          {showDateNote && (
             <p>
               Recreation.gov will open on today's date. Choose{' '}
               <span className="font-semibold">{shortDate}</span> there.

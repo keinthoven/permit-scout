@@ -1,3 +1,4 @@
+import { bookingUrl, listingUrl } from '../booking'
 import { groupAvailability, groupLimitReason } from '../groupFit'
 
 const GRADIENTS = [
@@ -148,11 +149,8 @@ export default function TrailheadCard({
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
   const releaseLabel = ruleLabel || (apiDate ? `Releases ${apiDate}` : 'Not yet released')
-  const listingUrl = `https://www.recreation.gov/permits/${permitId}`
   // Lottery sign-up is on the listing page, not the availability table.
-  const ctaUrl = lotteryOpen || isFailed
-    ? listingUrl
-    : `${listingUrl}/registration/detailed-availability?type=permit&date=${selectedDate}`
+  const ctaUrl = lotteryOpen || isFailed ? listingUrl(permitId) : bookingUrl(permitId, selectedDate)
 
   let ctaLabel = 'Book on Recreation.gov →'
   if (isNotAllowed) ctaLabel = `Not for a group of ${groupSize}`
