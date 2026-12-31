@@ -111,7 +111,6 @@ export default function TrailheadCard({
   selectedDate,
   imageUrl,
   gradientIndex,
-  openDays,
   placePhotoArea,
   onShowPhoto,
 }) {
@@ -148,10 +147,6 @@ export default function TrailheadCard({
   const isBookable =
     !isNotAllowed &&
     (lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed))
-
-  const openCount = openDays.get(zone.id) ?? 0
-  const monthName = new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long' })
-  const showsMonth = !isNotAllowed && !isClosed && !isFailed
 
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
@@ -249,11 +244,6 @@ export default function TrailheadCard({
 
         {/* CTA */}
         <div className="mt-auto pt-1">
-          {showsMonth && openCount > 0 && (
-            <p className="mb-1.5 text-sm text-stone-600">
-              Open {openCount} {openCount === 1 ? 'day' : 'days'} in {monthName}
-            </p>
-          )}
           <a
             href={ctaUrl}
             target="_blank"

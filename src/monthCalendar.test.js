@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import inyo from './fixtures/recgov-inyo-june-2027.json'
-import { calendarCell, openDayCounts } from './calendarDay'
+import { calendarCell } from './calendarDay'
 import { daysOf, isComplete, loadMonth, retryFailed, REUSE_MS, shiftMonth } from './monthData'
 
 const INYO = '233262'
@@ -31,7 +31,6 @@ describe('calendar for one entry point', () => {
   it('finds the days with room for the group', () => {
     const open = juneDays.filter((_, i) => cell(i + 1).kind === 'open').map((d) => Number(d.date.slice(8)))
     expect(open).toEqual([1, 2, 3, 6, 7, 8, 9, 10, 11, 27, 28, 29])
-    expect(openDayCounts(juneDays, 4, TODAY).get(LITTLE_LAKES)).toBe(12)
   })
   it('says when too few spots are left', () => {
     expect(cell(19)).toMatchObject({ kind: 'limited', text: '2 left' })
@@ -45,7 +44,6 @@ describe('calendar for one entry point', () => {
   })
   it('leaves past days out', () => {
     expect(cell(3, 4, LITTLE_LAKES, '2027-06-04').kind).toBe('past')
-    expect(openDayCounts(juneDays, 4, '2027-06-04').get(LITTLE_LAKES)).toBe(9)
   })
   it('shows nothing to book for a group over the limit', () => {
     expect(cell(1, 16).kind).toBe('none')
