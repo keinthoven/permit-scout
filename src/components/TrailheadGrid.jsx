@@ -18,7 +18,7 @@ function rankZone(zone, groupSize) {
   return { limited: 1, full: 3 }[groupAvailability(zone, groupSize)] ?? 0
 }
 
-const singular = (noun) => noun.replace(/s$/, '')
+const byName = (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })
 
 function CollapsedZones({ zones, label, open, onToggle, cardProps }) {
   if (zones.length === 0) return null
@@ -77,7 +77,7 @@ export default function TrailheadGrid({
   const sorted = useMemo(
     () =>
       [...zones].sort(
-        (a, b) => rankZone(a, groupSize) - rankZone(b, groupSize) || a.name.localeCompare(b.name)
+        (a, b) => rankZone(a, groupSize) - rankZone(b, groupSize) || byName(a, b)
       ),
     [zones, groupSize]
   )
@@ -97,18 +97,24 @@ export default function TrailheadGrid({
   const unavailable = allowed.filter((z) => z.status === 'no-quota')
 
   // The header and the failure notice only cover zones the group could book.
-  const isSites = zones[0]?.quotaUnit === 'sites'
+  const isSites = zones.some((z) => z.quotaUnit === 'sites')
   const zonesForGroup = zones.filter((z) => allowsGroup(z, groupSize))
   const availableForGroup = zonesForGroup.filter(
     (z) => groupAvailability(z, groupSize) === 'available'
   ).length
   const totalZones = zones.length
   const failed = zonesForGroup.filter((z) => z.status === 'failed')
-  const { groupNote, placePhotoArea } = getPreset(permitId) ?? {}
+  const { groupNote, placePhotoArea, nouns } = getPreset(permitId) ?? {}
   const notOnSale = release != null && release.phase !== 'released'
   const isSingle = totalZones === 1
-  const nouns = isSites ? 'campsites' : showFilters ? 'entry points' : 'destination zones'
-  const noun = isSingle ? singular(nouns) : nouns
+  const [one, many] =
+    nouns ??
+    (isSites
+      ? ['campsite', 'campsites']
+      : showFilters
+      ? ['entry point', 'entry points']
+      : ['destination zone', 'destination zones'])
+  const noun = isSingle ? one : many
 
   const formattedDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
@@ -127,7 +133,7 @@ export default function TrailheadGrid({
     () =>
       zones
         .filter((z) => allowsGroup(z, groupSize) || z.id === calendarZone)
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort(byName),
     [zones, groupSize, calendarZone]
   )
   const chosenZone = zones.find((z) => z.id === calendarZone)
@@ -189,7 +195,13 @@ export default function TrailheadGrid({
                 Book {shortDate} →
               </a>
               <p className="mt-2 text-xs text-stone-500">
-                {bookingSteps({ permitId, zoneName: chosenZone.name, groupSize, shortDate })}
+                {bookingSteps({
+                  permitId,
+                  zoneName: chosenZone.name,
+                  groupSize,
+                  shortDate,
+                  startingArea: isSites ? chosenZone.district : null,
+                })}
               </p>
             </div>
           )}
@@ -258,11 +270,14 @@ export default function TrailheadGrid({
               className="w-full block aspect-[16/10]"
             />
           ) : (
-            <img
-              src={mapImage}
-              alt={`${permitName || 'Permit'} zone map`}
-              className="max-h-[78vh] w-auto mx-auto block"
-            />
+            [mapImage].flat().map((src) => (
+              <img
+                key={src}
+                src={src}
+                alt={`${permitName || 'Permit'} zone map`}
+                className="max-h-[78vh] w-auto mx-auto block"
+              />
+            ))
           )}
         </div>
       )}
@@ -306,7 +321,8 @@ export default function TrailheadGrid({
           </p>
         </div>
       ) : isSites ? (
-        // Site-based permits (RMNP): group by starting-point district.
+        // Permits with campsites (RMNP, Joshua Tree): group by starting-point
+        // district, with open camping zones above numbered campsites.
         (() => {
           const byDistrict = new Map()
           available.forEach((z) => {
@@ -316,13 +332,17 @@ export default function TrailheadGrid({
           })
           let cardIndex = 0
           return [...byDistrict.entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
+            .sort(
+              ([a, [zoneA]], [b, [zoneB]]) =>
+                (zoneA.quotaUnit === 'sites') - (zoneB.quotaUnit === 'sites') || a.localeCompare(b)
+            )
             .map(([district, group]) => (
               <section key={district} className="mb-8 last:mb-0">
                 <h3 className="text-sm font-semibold text-stone-500 uppercase tracking-wide mb-3">
                   {district}{' '}
                   <span className="text-stone-400 font-normal normal-case tracking-normal">
-                    · {group.length} {group.length === 1 ? 'campsite' : 'campsites'}
+                    · {group.length} {group[0].quotaUnit === 'sites' ? 'campsite' : 'zone'}
+                    {group.length === 1 ? '' : 's'}
                   </span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -358,14 +378,14 @@ export default function TrailheadGrid({
 
       <CollapsedZones
         zones={unavailable}
-        label={`unavailable ${unavailable.length === 1 ? singular(noun) : noun}`}
+        label={`unavailable ${unavailable.length === 1 ? one : noun}`}
         open={showUnavailable}
         onToggle={() => setShowUnavailable((v) => !v)}
         cardProps={cardProps}
       />
       <CollapsedZones
         zones={notAllowed}
-        label={`${notAllowed.length === 1 ? `${singular(noun)} that doesn't` : `${noun} that don't`} take a group of ${groupSize}`}
+        label={`${notAllowed.length === 1 ? `${one} that doesn't` : `${noun} that don't`} take a group of ${groupSize}`}
         open={showNotAllowed}
         onToggle={() => setShowNotAllowed((v) => !v)}
         cardProps={cardProps}

@@ -11,9 +11,10 @@ export const bookingUrl = (permitId, date) =>
 export const linkLosesDate = (permitId) => getPreset(permitId)?.apiType === 'permitinyo'
 
 // No link can choose the group size or zone, so say what to enter.
-export function bookingSteps({ permitId, zoneName, groupSize, shortDate }) {
+// `startingArea` is the district, which campsite permits ask for first.
+export function bookingSteps({ permitId, zoneName, groupSize, shortDate, startingArea }) {
   const people = `${groupSize} ${groupSize === 1 ? 'person' : 'people'}`
   return linkLosesDate(permitId)
     ? `Recreation.gov opens on today's date. Choose ${shortDate} and ${people}, then ${zoneName}.`
-    : `On Recreation.gov, enter ${people}, then choose ${zoneName}.`
+    : `On Recreation.gov, enter ${people}, then choose ${startingArea ? `the starting area ${startingArea} and ` : ''}${zoneName}.`
 }

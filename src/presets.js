@@ -1,7 +1,7 @@
 // Pre-selected permits exposed in the SearchPanel dropdown.
 // Each preset can optionally include either:
 //   - `mapEmbed`: a URL to an interactive map / PDF shown in an iframe, OR
-//   - `mapImage`: a static image path (served from /public) shown as <img>.
+//   - `mapImage`: a static image URL (or a list of them) shown as <img>.
 // If both are set, mapEmbed takes precedence.
 //
 // `images` is an optional pool of photo URLs cycled across the result cards
@@ -23,6 +23,11 @@
 //
 // `quotaUnitByZone` overrides `quotaUnit` for some zones, and `hiddenZones`
 // lists zones to leave out (both recgov only).
+//
+// `zoneDistricts` (permititinerary only) lists districts whose entries are open
+// camping zones, which count group permits, rather than numbered campsites.
+//
+// `nouns` is what the page calls the entries, as [one, many].
 //
 // `groupNote` is advice shown to groups of more than `over` people.
 //
@@ -144,6 +149,23 @@ export const PRESETS = [
       'https://cdn.recreation.gov/public/images/68607_700.webp',
       'https://cdn.recreation.gov/public/images/68618_700.webp',
       'https://cdn.recreation.gov/public/images/68838_700.webp',
+    ],
+  },
+  {
+    id: '4675329',
+    name: 'Joshua Tree Wilderness Backpacking Permits',
+    apiType: 'permititinerary',
+    zoneDistricts: ['Joshua Tree Overnight Backpacking'],
+    nouns: ['campsite or zone', 'campsites and zones'],
+    // The camping zones, then the Boy Scout Trail campsites.
+    mapImage: [
+      'https://cdn.recreation.gov/public/2023/01/12/16/16/4675329_2bf9f379-c9c2-4010-9afa-2e3663471701_1400.webp',
+      'https://cdn.recreation.gov/public/2023/01/12/16/17/4675329_18f4474f-0abc-42d5-bc4f-f7fdb419848c_1400.webp',
+    ],
+    images: [
+      'https://cdn.recreation.gov/public/2023/01/12/16/15/4675329_31e14d86-bfa8-4eeb-96c0-fe960e86a208_700.webp',
+      'https://cdn.recreation.gov/public/2023/01/12/16/12/4675329_035576ec-ef4c-40b9-9c97-5b61b2640cb3_1440.webp',
+      'https://cdn.recreation.gov/public/2023/01/12/16/11/4675329_893ba921-0071-484c-85ae-ab0f3dc81316_700.webp',
     ],
   },
   {

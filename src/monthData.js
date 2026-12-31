@@ -116,7 +116,7 @@ export function dayOf(month, date, now = new Date()) {
   const preset = getPreset(permitId)
   let zones
   if (type === 'permitinyo') zones = normalizeYosemite(content, availability, date, preset.walkUp)
-  else if (type === 'permititinerary') zones = normalizeRmnp(content, availability, date)
+  else if (type === 'permititinerary') zones = normalizeRmnp(content, availability, date, preset)
   else zones = normalizeRecgov(availability, content?.zoneNames, date, preset)
   return { date, ...applyRelease(zones, permitId, date, now) }
 }
