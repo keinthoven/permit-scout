@@ -21,13 +21,20 @@ import { readGroupLimits } from './groupFit'
 //
 // quotaUnit (what total/remaining count; see groupFit.js):
 //   'people' — daily entry spots, one per person (the default)
-//   'groups' — group permits (Central Cascades)
+//   'groups' — group permits (Central Cascades, most Enchantments zones)
 //   'sites'  — physical campsites at a fixed location (RMNP)
 
 // Recreation.gov reports sentinel totals for entry points with no quota cap
 // (999999 for self-issue trailheads, 900000 for Desolation in winter); these
 // should display as "Unlimited", not a number.
 const UNLIMITED_QUOTA = 900000
+
+// On days nobody has booked yet, Recreation.gov counts an Enchantments group zone
+// in people: 32 of 32 instead of 4 of 4 groups. Seen in all of the 2025 and 2026
+// seasons, always as groups times the largest group.
+function toGroups(count, total, maxGroup) {
+  return maxGroup && total > maxGroup && total % maxGroup === 0 ? count / maxGroup : count
+}
 
 // Legacy /api/permits backend (Desolation, Central Cascades, …). This backend
 // doesn't say what it counts or how big a group can be, so that comes from the
@@ -42,24 +49,31 @@ export function normalizeRecgov(availability, divisions, selectedDate, preset = 
     k.startsWith(selectedDate)
   )
 
-  return Object.values(raw).map((div) => {
+  const shown = Object.values(raw).filter((div) => !preset?.hiddenZones?.includes(div.division_id))
+
+  return shown.map((div) => {
     const dayData = dateKey ? div.date_availability?.[dateKey] : null
-    const remaining = dayData?.remaining ?? null
-    const total = dayData?.total ?? null
+    const quotaUnit = preset?.quotaUnitByZone?.[div.division_id] || preset?.quotaUnit || 'people'
+    let remaining = dayData?.remaining ?? null
+    let total = dayData?.total ?? null
+    if (preset?.quotaUnitByZone && quotaUnit === 'groups' && remaining === total) {
+      remaining = toGroups(remaining, total, preset.maxGroup)
+      total = remaining
+    }
     let status = 'open'
     if (remaining === null) status = 'no-data'
     else if (total === 0) status = 'no-quota'
     return {
       id: div.division_id,
       code: div.division_id,
-      name: divisions?.[div.division_id] || div.division_id,
+      name: (divisions?.[div.division_id] || div.division_id).replace(/\s+/g, ' '),
       description: '',
       remaining,
       total,
       unlimited: total !== null && total >= UNLIMITED_QUOTA,
       status,
       releaseDate: null,
-      quotaUnit: preset?.quotaUnit || 'people',
+      quotaUnit,
       minGroup: null,
       maxGroup: preset?.maxGroup ?? null,
     }

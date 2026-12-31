@@ -62,7 +62,7 @@ export default function TrailheadGrid({
   const [showNotAllowed, setShowNotAllowed] = useState(false)
   const [showMap, setShowMap] = useState(false)
   // The zone in the calendar, or null for the whole permit.
-  const [calendarZone, setCalendarZone] = useState(null)
+  const [calendarZone, setCalendarZone] = useState(zones.length === 1 ? zones[0].id : null)
   const calendarRef = useRef(null)
   // The zone whose photo is open full size, or null.
   const [photoZone, setPhotoZone] = useState(null)
@@ -107,11 +107,9 @@ export default function TrailheadGrid({
   const failed = zonesForGroup.filter((z) => z.status === 'failed')
   const { groupNote, placePhotoArea } = getPreset(permitId) ?? {}
   const notOnSale = release != null && release.phase !== 'released'
-  const noun = isSites
-    ? 'campsites'
-    : showFilters
-    ? 'entry points'
-    : 'destination zones'
+  const isSingle = totalZones === 1
+  const nouns = isSites ? 'campsites' : showFilters ? 'entry points' : 'destination zones'
+  const noun = isSingle ? singular(nouns) : nouns
 
   const formattedDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
@@ -207,7 +205,7 @@ export default function TrailheadGrid({
             <p>Pick one of the {noun} above the calendar to book it for this day.</p>
           )}
           {/* When nothing is on sale, the release details below say so. */}
-          {!notOnSale && zonesForGroup.length > 0 && (
+          {!notOnSale && !isSingle && zonesForGroup.length > 0 && (
             <p>
               <span className={chosenZone ? 'font-semibold' : 'text-3xl font-bold text-green-700'}>{availableForGroup}</span> of{' '}
               {zonesForGroup.length - failed.length} {noun} available for your group
@@ -236,9 +234,9 @@ export default function TrailheadGrid({
 
       {/* Name search (entry-point heavy permits only) and the zone map, which
           stays closed until asked for. An interactive embed beats an image. */}
-      {(showFilters || hasMap) && (
+      {((showFilters && !isSingle) || hasMap) && (
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-          {showFilters && (
+          {showFilters && !isSingle && (
             <input
               type="text"
               value={search}
@@ -294,7 +292,9 @@ export default function TrailheadGrid({
         <div className="text-center py-16 text-stone-400">
           <p className="text-4xl mb-3">👥</p>
           <p className="text-lg font-medium">
-            None of these {noun} take a group of {groupSize}.
+            {isSingle
+              ? `One ${zones[0].name} permit doesn't cover a group of ${groupSize}.`
+              : `None of these ${noun} take a group of ${groupSize}.`}
           </p>
         </div>
       ) : available.length === 0 ? (

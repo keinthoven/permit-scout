@@ -7,8 +7,8 @@
 // Yosemite reports its full quota. So the release date is worked out here.
 //
 // Real quota in the live data beats a rule, so a stale rule can't hide permits
-// that are on sale. Yosemite is the exception (quotaBeforeRelease), because its
-// live data shows quota before the lottery.
+// that are on sale. Lotteries with quotaBeforeRelease are the exception, because
+// live data can show quota before it can be booked.
 //
 // Recheck these every season. Leave `time` null when no official page gives an
 // hour; never guess one. Season dates are MM-DD. Last checked: Dec 29, 2026.
@@ -158,7 +158,10 @@ export const RELEASE_RULES = {
     leftovers: '04-01',
     leftoverTime: '07:00',
     timezone: PT,
+    // Counts seen before April 1 can't be booked outside the lottery.
+    quotaBeforeRelease: true,
     season: { start: '05-15', end: '10-31' },
+    offSeason: 'Reserved overnight permits are only needed from May 15 to October 31.',
     note: 'Results come out March 15.',
   },
   // Indian Peaks
