@@ -70,7 +70,7 @@ const SOURCES = [
       'Ansel Adams Wilderness',
       'Hoover Wilderness',
       'Inyo Mountains Wilderness',
-      'White Mountain Wilderness',
+      'White Mountains Wilderness',
       'South Sierra Wilderness',
       'Golden Trout Wilderness',
     ],

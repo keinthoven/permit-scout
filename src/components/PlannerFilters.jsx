@@ -1,11 +1,23 @@
 import { STATES } from '../areas'
-import { NO_FILTERS, toggleLabel } from '../plannerFilters'
+import { toggleLabel } from '../plannerFilters'
 
 const FIELD =
   'h-[42px] px-3 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent'
 
 // `rows` is [{ key, title, options: [{ value, label, style }], counts }]
-export default function PlannerFilters({ filters, onChange, rows, shown, total }) {
+const FIELD_LABEL = 'block text-xs font-medium text-stone-500 mb-1.5'
+
+export default function PlannerFilters({
+  filters,
+  onChange,
+  tripDate,
+  minDate,
+  onTripDate,
+  onClear,
+  rows,
+  shown,
+  total,
+}) {
   const picked = rows.flatMap((row) =>
     row.options
       .filter((o) => filters[row.key].includes(o.value))
@@ -28,6 +40,19 @@ export default function PlannerFilters({ filters, onChange, rows, shown, total }
       clear: () => onChange({ ...filters, search: '' }),
     })
   }
+  if (tripDate) {
+    const date = new Date(tripDate + 'T12:00:00').toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+    picked.unshift({
+      value: 'tripDate',
+      label: `Trip date: ${date}`,
+      style: plain,
+      clear: () => onTripDate(''),
+    })
+  }
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
@@ -39,26 +64,40 @@ export default function PlannerFilters({ filters, onChange, rows, shown, total }
           </p>
         </div>
 
-        <div className="flex gap-3 mb-5">
-          <input
-            type="text"
-            aria-label="Search areas"
-            value={filters.search}
-            onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            placeholder="Search by name or keyword"
-            className={`${FIELD} flex-1 min-w-0`}
-          />
-          <select
-            aria-label="State"
-            value={filters.state}
-            onChange={(e) => onChange({ ...filters, state: e.target.value })}
-            className={FIELD}
-          >
-            <option value="">All states</option>
-            {STATES.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
+        <div className="grid grid-cols-2 sm:grid-cols-[auto_1fr_auto] gap-3 mb-5">
+          <label className="col-span-2 sm:col-span-1">
+            <span className={FIELD_LABEL}>Target trip date (optional)</span>
+            <input
+              type="date"
+              value={tripDate}
+              min={minDate}
+              onChange={(e) => onTripDate(e.target.value)}
+              className={`${FIELD} w-full sm:w-52`}
+            />
+          </label>
+          <label>
+            <span className={FIELD_LABEL}>Search</span>
+            <input
+              type="text"
+              value={filters.search}
+              onChange={(e) => onChange({ ...filters, search: e.target.value })}
+              placeholder="Name or keyword"
+              className={`${FIELD} w-full`}
+            />
+          </label>
+          <label>
+            <span className={FIELD_LABEL}>State</span>
+            <select
+              value={filters.state}
+              onChange={(e) => onChange({ ...filters, state: e.target.value })}
+              className={`${FIELD} w-full`}
+            >
+              <option value="">All states</option>
+              {STATES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="flex flex-col gap-4 sm:gap-3">
@@ -116,7 +155,7 @@ export default function PlannerFilters({ filters, onChange, rows, shown, total }
         {picked.length > 0 && (
           <button
             type="button"
-            onClick={() => onChange(NO_FILTERS)}
+            onClick={onClear}
             className="ml-1 text-sm text-green-700 hover:text-green-900 font-medium underline underline-offset-2"
           >
             Clear all

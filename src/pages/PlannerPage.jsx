@@ -121,6 +121,11 @@ export default function PlannerPage() {
     setTripDate(date)
   }
 
+  function clearAll() {
+    setFilters(NO_FILTERS)
+    setTripDate('')
+  }
+
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Page intro */}
@@ -131,48 +136,20 @@ export default function PlannerPage() {
         </p>
       </div>
 
-      {/* Soft sage hero with target trip date input */}
-      <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-5 mb-5">
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-          <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-emerald-700 mb-1.5">
-              Target trip date (optional)
-            </label>
-            <input
-              type="date"
-              value={tripDate}
-              min={today}
-              onChange={(e) => changeTripDate(e.target.value)}
-              className="w-full sm:w-64 h-[40px] px-3 text-sm border border-emerald-200 bg-white rounded-xl text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent"
-            />
-          </div>
-          {tripDate && (
-            <button
-              onClick={() => changeTripDate('')}
-              className="h-[40px] px-4 rounded-xl text-sm font-medium text-emerald-800 bg-white border border-emerald-200 hover:bg-emerald-100 transition-colors"
-            >
-              Clear date
-            </button>
-          )}
-        </div>
-        {tripDate && (
-          <p className="mt-3 text-xs text-emerald-800">
-            Booking dates for{' '}
-            <span className="font-semibold">
-              {new Date(tripDate + 'T12:00:00').toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              })}
-            </span>
-            .
-          </p>
-        )}
-      </div>
+      <PlannerFilters
+        filters={filters}
+        onChange={setFilters}
+        tripDate={tripDate}
+        minDate={today}
+        onTripDate={changeTripDate}
+        onClear={clearAll}
+        rows={rows}
+        shown={filtered.length}
+        total={AREAS.length}
+      />
 
       {/* Interactive region map — click a shaded region to scroll to its card */}
-      <div>
+      <div className="mt-6">
         <RegionMap
           areas={AREAS}
           filteredAreas={filtered}
@@ -185,17 +162,11 @@ export default function PlannerPage() {
         </p>
       </div>
 
-      <div className="mt-6">
-        <PlannerFilters
-          filters={filters}
-          onChange={setFilters}
-          rows={rows}
-          shown={filtered.length}
-          total={AREAS.length}
-        />
-      </div>
-
-      <div className="mt-4 mb-4 flex justify-end">
+      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-stone-500">
+          <span className="font-semibold text-stone-700">{filtered.length}</span>{' '}
+          {filtered.length === 1 ? 'area' : 'areas'}
+        </p>
         <label className="flex items-center gap-2 text-sm text-stone-500">
           Sort by
           <select
@@ -248,7 +219,7 @@ export default function PlannerPage() {
           <p className="text-4xl mb-3">🔍</p>
           <p className="font-medium text-stone-500">No areas match your filters.</p>
           <button
-            onClick={() => setFilters(NO_FILTERS)}
+            onClick={clearAll}
             className="mt-3 text-sm text-green-700 hover:text-green-900 font-medium underline underline-offset-2"
           >
             Clear all filters
