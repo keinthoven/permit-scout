@@ -3,7 +3,7 @@ import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
 import MonthCalendar from './MonthCalendar'
-import { openDayCounts } from '../calendarDay'
+import { calendarCell, openDayCounts } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
 
@@ -109,7 +109,6 @@ export default function TrailheadGrid({
 
   const formattedDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
-    year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
@@ -129,6 +128,7 @@ export default function TrailheadGrid({
         .sort((a, b) => a.name.localeCompare(b.name)),
     [zones, groupSize, calendarZone]
   )
+  const chosenZone = zones.find((z) => z.id === calendarZone)
   const cardProps = {
     groupSize,
     permitId,
@@ -148,32 +148,17 @@ export default function TrailheadGrid({
 
   return (
     <div className="mt-10">
-      {/* Summary header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-800">
-            {permitName || `Permit ${permitId}`}
-          </h2>
-          <p className="text-stone-500 text-sm mt-1">
-            {formattedDate} · Group of {groupSize} · {totalZones} {noun}
-          </p>
-        </div>
-        <div className="text-left sm:text-right">
-          {notOnSale ? (
-            <span className="text-lg font-semibold text-sky-700">{release.shortLabel}</span>
-          ) : zonesForGroup.length === 0 ? null : (
-            <>
-              <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
-              <span className="text-stone-500 text-sm">
-                {' '}of {zonesForGroup.length - failed.length} {noun} available for your group
-              </span>
-            </>
-          )}
-        </div>
-      </div>
+      <h2 className="text-2xl font-bold text-stone-800">{permitName || `Permit ${permitId}`}</h2>
+      <p className="text-stone-500 text-sm mt-1 mb-4">
+        Group of {groupSize} · {totalZones} {noun}
+      </p>
 
-      {zones.length > 0 && (
-        <div ref={calendarRef} className="scroll-mt-20">
+      {/* The month, with the chosen day beside it */}
+      <div
+        ref={calendarRef}
+        className="scroll-mt-4 mb-8 p-3 sm:p-6 bg-white rounded-2xl shadow-sm border border-stone-200 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-6"
+      >
+        {zones.length > 0 && (
           <MonthCalendar
             {...calendar}
             zones={calendarZones}
@@ -183,10 +168,32 @@ export default function TrailheadGrid({
             groupSize={groupSize}
             selectedDate={selectedDate}
           />
-        </div>
-      )}
-
-      {release && <ReleaseBanner release={release} permitId={permitId} />}
+        )}
+        <aside aria-label="Chosen day" className="lg:border-l lg:border-stone-200 lg:pl-6 text-sm text-stone-600 space-y-3">
+          <h3 className="text-lg font-semibold text-stone-800">{formattedDate}</h3>
+          {chosenZone && (
+            <p>
+              <span className="font-semibold text-stone-800">{chosenZone.name}:</span>{' '}
+              {calendarCell({ date: selectedDate, zones, release }, calendarZone, groupSize, today).title}
+            </p>
+          )}
+          {/* When nothing is on sale, the release details below say so. */}
+          {!notOnSale && zonesForGroup.length > 0 && (
+            <p>
+              <span className="text-3xl font-bold text-green-700">{availableForGroup}</span> of{' '}
+              {zonesForGroup.length - failed.length} {noun} available for your group
+            </p>
+          )}
+          {release && <ReleaseBanner release={release} permitId={permitId} />}
+          {groupNote && groupSize > groupNote.over && <p>{groupNote.text}</p>}
+          {linkLosesDate && (
+            <p>
+              Recreation.gov will open on today's date. Choose{' '}
+              <span className="font-semibold">{shortDate}</span> there.
+            </p>
+          )}
+        </aside>
+      </div>
 
       {failed.length > 0 && (
         <LoadFailureNotice
@@ -196,17 +203,6 @@ export default function TrailheadGrid({
           retrying={retrying}
           onRetry={onRetryFailed}
         />
-      )}
-
-      {groupNote && groupSize > groupNote.over && (
-        <p className="mb-6 text-sm text-stone-600">{groupNote.text}</p>
-      )}
-
-      {linkLosesDate && (
-        <p className="mb-6 text-sm text-stone-600">
-          Recreation.gov will open on today's date. Choose{' '}
-          <span className="font-semibold">{shortDate}</span> there.
-        </p>
       )}
 
       {/* Search (entry-point heavy permits only) */}
