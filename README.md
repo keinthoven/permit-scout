@@ -28,6 +28,23 @@ npm run build
 - `src/monthData.js` and `src/calendarDay.js`: keep the downloaded month and decide what each calendar day says.
 - `scripts/fetch-shapes.mjs`: rebuilds the map shapes in `src/wildernessShapes.json`.
 
+## Permit date checks
+
+`.github/workflows/date-check.yml` compares the dates on Recreation.gov with the
+saved copy in `scripts/saved-dates.json`. It checks every permit on Mondays, and
+yearly releases that are due soon every day. If nothing changed, it stops there.
+If something did, it starts the "Permit date change" task in Claude, which opens
+a pull request to review, and it logs the change as a GitHub issue so it is only
+reported once.
+
+- The code that starts the Claude task is the repository secret
+  `CLAUDE_DATE_CHECK_CODE`. Replace it every November, or straight away if it may
+  have leaked: click Regenerate in the task's API settings and save the new one here.
+- To test it, run the workflow by hand from the Actions tab. `test-ring` only
+  checks the connection, and `pretend` sends a made-up change.
+- After changing a rule by hand, run `node scripts/checkDates.mjs save`.
+- Point Reyes and Havasupai aren't covered, because neither has a date list there.
+
 ## Checks and deploys
 
 GitHub runs the tests and a build on every pull request. Vercel deploys `main` to the live site and forwards `/recgov` requests to Recreation.gov (`vercel.json`).

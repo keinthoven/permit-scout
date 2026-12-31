@@ -1,0 +1,46 @@
+name: Permit date check
+
+on:
+  schedule:
+    - cron: '43 19 * * *' # daily, 11:43 AM PST or 12:43 PM PDT
+    - cron: '13 20 1 * *' # monthly test ring, on the 1st
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to run
+        type: choice
+        options: [everything, test-ring, pretend]
+
+permissions:
+  contents: read
+  issues: write
+  actions: write # to keep the schedule on
+
+# One at a time, so two runs can't report the same change.
+concurrency: date-check
+
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  CLAUDE_DATE_CHECK_TASK: trig_01B59zNiRh7YU6TN1pHV1Uuz
+  CLAUDE_DATE_CHECK_CODE: ${{ secrets.CLAUDE_DATE_CHECK_CODE }}
+  MODE: ${{ inputs.mode || (github.event.schedule == '13 20 1 * *' && 'test-ring') || 'check' }}
+
+jobs:
+  check:
+    # Named after what ran, so the monthly health check can find the test ring.
+    name: ${{ inputs.mode || (github.event.schedule == '13 20 1 * *' && 'test-ring') || 'check' }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # GitHub turns schedules off after 60 quiet days. This resets that clock.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/date-check.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node scripts/checkDates.mjs "$MODE"
