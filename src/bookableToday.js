@@ -268,7 +268,7 @@ function timelineFor(today, rule, groups = []) {
   return {
     months: Array.from({ length: 12 }, (_, i) => MONTHS[(Number(today.slice(5, 7)) - 1 + i) % 12][0]),
     today: at(today),
-    seasonLabel,,
+    seasonLabel,
     seasons: rule ? seasonSpans() : [],
     open: inPhase('released'),
     lottery: inPhase('lottery-open'),
