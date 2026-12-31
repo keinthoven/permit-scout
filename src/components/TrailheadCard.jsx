@@ -1,3 +1,5 @@
+import { bookingUrl, listingUrl } from '../booking'
+import { photoSearchUrl, placePhoto } from '../placePhotos'
 import { groupAvailability, groupLimitReason } from '../groupFit'
 
 const GRADIENTS = [
@@ -12,9 +14,9 @@ const GRADIENTS = [
 ]
 
 const REMAINING_LABELS = {
-  people: 'Spots left',
-  sites: 'Sites left',
-  groups: 'Group permits left',
+  people: 'spots left',
+  sites: 'sites left',
+  groups: 'group permits left',
 }
 
 const REMAINING_COLORS = {
@@ -102,7 +104,18 @@ function Badge({ zone, groupSize }) {
   )
 }
 
-export default function TrailheadCard({ zone, groupSize, permitId, selectedDate, imageUrl, gradientIndex }) {
+export default function TrailheadCard({
+  zone,
+  groupSize,
+  permitId,
+  selectedDate,
+  imageUrl,
+  gradientIndex,
+  openDays,
+  onShowMonth,
+  placePhotoArea,
+  onShowPhoto,
+}) {
   const {
     name,
     description,
@@ -117,7 +130,11 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
     quotaUnit,
     capacityLabel,
   } = zone
-  const totalLabel = quotaUnit === 'sites' ? 'Sites at location' : 'Daily Quota'
+  const photo = placePhotoArea ? placePhoto(permitId, zone.id) : null
+  // Tall enough to see the place. Cards without a photo match the ones beside
+  // them, and stay short in a phone's single column.
+  const headerHeight = photo ? 'h-36' : placePhotoArea ? 'h-20 sm:h-36' : 'h-20'
+  const headerUrl = placePhotoArea ? photo?.smallUrl : imageUrl
   const availability = groupAvailability(zone, groupSize)
   const isNotAllowed = groupLimitReason(zone, groupSize) !== null
   const gradient = GRADIENTS[gradientIndex % GRADIENTS.length]
@@ -133,14 +150,15 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
     !isNotAllowed &&
     (lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed))
 
+  const openCount = openDays.get(zone.id) ?? 0
+  const monthName = new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long' })
+  const showsMonth = !isNotAllowed && !isClosed && !isFailed
+
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
   const releaseLabel = ruleLabel || (apiDate ? `Releases ${apiDate}` : 'Not yet released')
-  const listingUrl = `https://www.recreation.gov/permits/${permitId}`
   // Lottery sign-up is on the listing page, not the availability table.
-  const ctaUrl = lotteryOpen || isFailed
-    ? listingUrl
-    : `${listingUrl}/registration/detailed-availability?type=permit&date=${selectedDate}`
+  const ctaUrl = lotteryOpen || isFailed ? listingUrl(permitId) : bookingUrl(permitId, selectedDate)
 
   let ctaLabel = 'Book on Recreation.gov →'
   if (isNotAllowed) ctaLabel = `Not for a group of ${groupSize}`
@@ -159,11 +177,12 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
       }`}
     >
       {/* Image / gradient header */}
-      <div className={`relative h-44 bg-gradient-to-br ${gradient}`}>
-        {imageUrl && (
+      <div className={`relative ${headerHeight} bg-gradient-to-br ${gradient}`}>
+        {headerUrl && (
           <img
-            src={imageUrl}
-            alt={name}
+            src={headerUrl}
+            alt={photo?.caption ?? name}
+            loading="lazy"
             className="absolute inset-0 w-full h-full object-cover"
             onError={(e) => {
               e.target.style.display = 'none'
@@ -171,15 +190,47 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
           />
         )}
         {/* Overlay so text is always readable */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-2">
+        <div
+          className={`absolute inset-0 bg-gradient-to-t ${
+            photo ? 'from-black/85 via-black/40 to-transparent' : 'from-black/75 via-black/50 to-black/25'
+          }`}
+        />
+        <div className="absolute bottom-0 left-0 right-0 px-3 py-2 flex items-end justify-between gap-2">
           <h3 className="text-white font-bold text-sm leading-snug drop-shadow">{name}</h3>
           <Badge zone={zone} groupSize={groupSize} />
         </div>
+        {/* Mouse shortcut for the photo button below. */}
+        {photo && (
+          <button
+            onClick={() => onShowPhoto(zone)}
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 w-full cursor-zoom-in"
+          />
+        )}
       </div>
 
       {/* Body */}
-      <div className="p-4 flex-1 flex flex-col gap-3">
+      <div className="p-3 flex-1 flex flex-col gap-2">
+        {photo && (
+          <button
+            onClick={() => onShowPhoto(zone)}
+            className="text-xs font-medium text-green-700 hover:underline text-left"
+          >
+            See photo: {photo.caption}
+          </button>
+        )}
+        {placePhotoArea && !photo && (
+          <a
+            href={photoSearchUrl({ permitId, zone, area: placePhotoArea })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-green-700 hover:underline"
+          >
+            Search for photos →
+          </a>
+        )}
+
         {notice && <p className="text-amber-700 text-xs leading-relaxed">{notice}</p>}
 
         {description && (
@@ -190,50 +241,41 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
           <p className="text-xs text-stone-500">{capacityLabel}</p>
         )}
 
-        {/* Stats row */}
-        <div className="flex items-center gap-6">
-          {isNotReleased ? (
-            <div>
-              <p className="text-xs text-stone-400 uppercase tracking-wide">Remaining quota</p>
-              <p className="text-sm font-semibold text-sky-700">
-                {releaseLabel}
-              </p>
-            </div>
-          ) : (
-            remaining !== null && (
-              <div>
-                <p className="text-xs text-stone-400 uppercase tracking-wide">
-                  {REMAINING_LABELS[quotaUnit]}
-                </p>
-                {unlimited ? (
-                  <p className="text-2xl font-bold text-green-600">Unlimited</p>
-                ) : (
-                  <p
-                    className={`text-2xl font-bold ${
-                      REMAINING_COLORS[availability] || 'text-stone-700'
-                    }`}
-                  >
-                    {remaining}
-                  </p>
-                )}
-              </div>
-            )
-          )}
-          {total !== null && !unlimited && (
-            <div>
-              <p className="text-xs text-stone-400 uppercase tracking-wide">{totalLabel}</p>
-              <p className="text-2xl font-bold text-stone-700">{total}</p>
-            </div>
-          )}
-        </div>
+        {/* Not-yet-released cards say when they open on the button. */}
+        {!isNotReleased && remaining !== null && (
+          <p className="text-sm text-stone-500">
+            {unlimited ? (
+              <span className="text-xl font-bold text-green-600">Unlimited</span>
+            ) : (
+              <>
+                <span className={`text-xl font-bold ${REMAINING_COLORS[availability] || 'text-stone-700'}`}>
+                  {remaining}
+                </span>{' '}
+                {REMAINING_LABELS[quotaUnit]}
+                {total !== null && `, out of ${total}`}
+              </>
+            )}
+          </p>
+        )}
 
         {/* CTA */}
         <div className="mt-auto pt-1">
+          {showsMonth && (
+            <button
+              onClick={() => onShowMonth(zone.id)}
+              aria-label={`See ${name} in the calendar`}
+              className="mb-1.5 text-sm font-medium text-green-700 hover:underline text-left"
+            >
+              {openCount > 0
+                ? `Open ${openCount} ${openCount === 1 ? 'day' : 'days'} in ${monthName}`
+                : `See ${monthName} calendar`}
+            </button>
+          )}
           <a
             href={ctaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`block w-full text-center py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+            className={`block w-full text-center py-2 rounded-xl text-sm font-semibold transition-colors ${
               isBookable
                 ? 'bg-green-800 hover:bg-green-700 text-white'
                 : isFailed && !isNotAllowed

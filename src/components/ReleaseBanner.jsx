@@ -3,7 +3,7 @@
 export default function ReleaseBanner({ release, permitId }) {
   const { phase, headline, detail, later } = release
   return (
-    <div className="mb-6 p-4 bg-sky-50 border border-sky-200 rounded-xl text-sky-900 text-sm">
+    <div>
       {headline && <p className="font-semibold">{headline}</p>}
       {detail && <p className="mt-0.5">{detail}</p>}
       {later && <p className={headline ? 'mt-0.5' : ''}>{later}</p>}

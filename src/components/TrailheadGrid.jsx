@@ -1,7 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
+import MonthCalendar from './MonthCalendar'
+import PhotoDialog from './PhotoDialog'
+import { bookingSteps, bookingUrl, linkLosesDate } from '../booking'
+import { calendarCell, openDayCounts } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
 
@@ -28,7 +32,7 @@ function CollapsedZones({ zones, label, open, onToggle, cardProps }) {
         {open ? '▾ Hide' : '▸ Show'} {zones.length} {label}
       </button>
       {open && (
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {zones.map((zone, i) => (
             <TrailheadCard key={zone.id} zone={zone} imageUrl={null} gradientIndex={i} {...cardProps} />
           ))}
@@ -51,10 +55,17 @@ export default function TrailheadGrid({
   showFilters,
   retrying,
   onRetryFailed,
+  calendar,
 }) {
   const [search, setSearch] = useState('')
   const [showUnavailable, setShowUnavailable] = useState(false)
   const [showNotAllowed, setShowNotAllowed] = useState(false)
+  const [showMap, setShowMap] = useState(false)
+  // The zone in the calendar, or null for the whole permit.
+  const [calendarZone, setCalendarZone] = useState(null)
+  const calendarRef = useRef(null)
+  // The zone whose photo is open full size, or null.
+  const [photoZone, setPhotoZone] = useState(null)
 
   const imageUrls = useMemo(
     () =>
@@ -72,6 +83,7 @@ export default function TrailheadGrid({
     [zones, groupSize]
   )
 
+  const hasMap = Boolean(mapEmbed || mapImage)
   const query = search.trim().toLowerCase()
   const searched = query
     ? sorted.filter((z) => z.name.toLowerCase().includes(query))
@@ -93,7 +105,7 @@ export default function TrailheadGrid({
   ).length
   const totalZones = zones.length
   const failed = zonesForGroup.filter((z) => z.status === 'failed')
-  const groupNote = getPreset(permitId)?.groupNote
+  const { groupNote, placePhotoArea } = getPreset(permitId) ?? {}
   const notOnSale = release != null && release.phase !== 'released'
   const noun = isSites
     ? 'campsites'
@@ -103,7 +115,6 @@ export default function TrailheadGrid({
 
   const formattedDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
-    year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
@@ -114,39 +125,104 @@ export default function TrailheadGrid({
     day: 'numeric',
   })
 
-  // Recreation.gov resets the date in the link to today for permitinyo permits,
-  // whatever parameters it is given.
-  const linkLosesDate =
-    getPreset(permitId)?.apiType === 'permitinyo' &&
+  const { days, today } = calendar
+  const openDays = useMemo(() => openDayCounts(days, groupSize, today), [days, groupSize, today])
+  const calendarZones = useMemo(
+    () =>
+      zones
+        .filter((z) => allowsGroup(z, groupSize) || z.id === calendarZone)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [zones, groupSize, calendarZone]
+  )
+  const chosenZone = zones.find((z) => z.id === calendarZone)
+  const cardProps = {
+    groupSize,
+    permitId,
+    selectedDate,
+    openDays,
+    placePhotoArea,
+    onShowPhoto: setPhotoZone,
+    onShowMonth: (zoneId) => {
+      setCalendarZone(zoneId)
+      calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+  }
+
+  const chosenCell =
+    chosenZone && calendarCell({ date: selectedDate, zones, release }, calendarZone, groupSize, today)
+  const canBookChosen = chosenCell?.kind === 'open'
+  // The steps under the Book button already cover the date.
+  const showDateNote =
+    !canBookChosen &&
+    linkLosesDate(permitId) &&
     zonesForGroup.some((z) => z.status === 'open' && z.remaining > 0)
 
   return (
     <div className="mt-10">
-      {/* Summary header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-stone-800">
-            {permitName || `Permit ${permitId}`}
-          </h2>
-          <p className="text-stone-500 text-sm mt-1">
-            {formattedDate} · Group of {groupSize} · {totalZones} {noun}
-          </p>
-        </div>
-        <div className="text-left sm:text-right">
-          {notOnSale ? (
-            <span className="text-lg font-semibold text-sky-700">{release.shortLabel}</span>
-          ) : zonesForGroup.length === 0 ? null : (
-            <>
-              <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
-              <span className="text-stone-500 text-sm">
-                {' '}of {zonesForGroup.length - failed.length} {noun} available for your group
-              </span>
-            </>
-          )}
-        </div>
-      </div>
+      <h2 className="text-2xl font-bold text-stone-800">{permitName || `Permit ${permitId}`}</h2>
+      <p className="text-stone-500 text-sm mt-1 mb-4">
+        Group of {groupSize} · {totalZones} {noun}
+      </p>
 
-      {release && <ReleaseBanner release={release} permitId={permitId} />}
+      {/* The month, with the chosen day beside it */}
+      <div
+        ref={calendarRef}
+        className="scroll-mt-4 mb-8 p-3 sm:p-6 bg-white rounded-2xl shadow-sm border border-stone-200 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-6"
+      >
+        {zones.length > 0 && (
+          <MonthCalendar
+            {...calendar}
+            zones={calendarZones}
+            zoneId={calendarZone}
+            onZoneChange={setCalendarZone}
+            allLabel={`All ${noun}`}
+            groupSize={groupSize}
+            selectedDate={selectedDate}
+          />
+        )}
+        <aside aria-label="Chosen day" className="lg:border-l lg:border-stone-200 lg:pl-6 text-sm text-stone-600 space-y-3">
+          <h3 className="text-lg font-semibold text-stone-800">{formattedDate}</h3>
+          {chosenZone && (
+            <p>
+              <span className="font-semibold text-stone-800">{chosenZone.name}:</span>{' '}
+              {chosenCell.title}
+            </p>
+          )}
+          {canBookChosen && (
+            <div>
+              <a
+                href={bookingUrl(permitId, selectedDate)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full text-center py-2.5 rounded-xl text-sm font-semibold bg-green-800 hover:bg-green-700 text-white transition-colors"
+              >
+                Book {shortDate} →
+              </a>
+              <p className="mt-2 text-xs text-stone-500">
+                {bookingSteps({ permitId, zoneName: chosenZone.name, groupSize, shortDate })}
+              </p>
+            </div>
+          )}
+          {!chosenZone && availableForGroup > 0 && !notOnSale && (
+            <p>Pick one of the {noun} above the calendar to book it for this day.</p>
+          )}
+          {/* When nothing is on sale, the release details below say so. */}
+          {!notOnSale && zonesForGroup.length > 0 && (
+            <p>
+              <span className={chosenZone ? 'font-semibold' : 'text-3xl font-bold text-green-700'}>{availableForGroup}</span> of{' '}
+              {zonesForGroup.length - failed.length} {noun} available for your group
+            </p>
+          )}
+          {release && <ReleaseBanner release={release} permitId={permitId} />}
+          {groupNote && groupSize > groupNote.over && <p>{groupNote.text}</p>}
+          {showDateNote && (
+            <p>
+              Recreation.gov will open on today's date. Choose{' '}
+              <span className="font-semibold">{shortDate}</span> there.
+            </p>
+          )}
+        </aside>
+      </div>
 
       {failed.length > 0 && (
         <LoadFailureNotice
@@ -158,50 +234,48 @@ export default function TrailheadGrid({
         />
       )}
 
-      {groupNote && groupSize > groupNote.over && (
-        <p className="mb-6 text-sm text-stone-600">{groupNote.text}</p>
-      )}
-
-      {linkLosesDate && (
-        <p className="mb-6 text-sm text-stone-600">
-          Recreation.gov will open on today's date. Choose{' '}
-          <span className="font-semibold">{shortDate}</span> there.
-        </p>
-      )}
-
-      {/* Search (entry-point heavy permits only) */}
-      {showFilters && (
-        <div className="mb-6">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${noun} by name…`}
-            className="w-full sm:max-w-sm h-[42px] px-3 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-          />
+      {/* Name search (entry-point heavy permits only) and the zone map, which
+          stays closed until asked for. An interactive embed beats an image. */}
+      {(showFilters || hasMap) && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          {showFilters && (
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`Search ${noun} by name…`}
+              className="w-full sm:max-w-sm h-[42px] px-3 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+            />
+          )}
+          {hasMap && (
+            <button
+              onClick={() => setShowMap((v) => !v)}
+              aria-expanded={showMap}
+              className="self-start sm:self-auto h-[42px] px-4 text-sm font-medium text-stone-700 bg-white border border-stone-200 rounded-xl hover:bg-stone-50"
+            >
+              {showMap ? 'Hide map' : 'Show map'}
+            </button>
+          )}
         </div>
       )}
 
-      {/* Zone map (only for presets that include one). Interactive embed
-          takes precedence over static image. */}
-      {mapEmbed ? (
+      {hasMap && showMap && (
         <div className="mb-8 rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm">
-          <iframe
-            src={mapEmbed}
-            title={`${permitName || 'Permit'} zone map`}
-            className="w-full block aspect-[16/10]"
-            loading="lazy"
-          />
+          {mapEmbed ? (
+            <iframe
+              src={mapEmbed}
+              title={`${permitName || 'Permit'} zone map`}
+              className="w-full block aspect-[16/10]"
+            />
+          ) : (
+            <img
+              src={mapImage}
+              alt={`${permitName || 'Permit'} zone map`}
+              className="max-h-[78vh] w-auto mx-auto block"
+            />
+          )}
         </div>
-      ) : mapImage ? (
-        <div className="mb-8 rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm">
-          <img
-            src={mapImage}
-            alt={`${permitName || 'Permit'} zone map`}
-            className="max-h-[78vh] w-auto mx-auto block"
-          />
-        </div>
-      ) : null}
+      )}
 
       {zones.length === 0 ? (
         <div className="text-center py-20 text-stone-400">
@@ -259,16 +333,14 @@ export default function TrailheadGrid({
                     · {group.length} {group.length === 1 ? 'campsite' : 'campsites'}
                   </span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {group.map((zone) => {
                     const i = cardIndex++
                     return (
                       <TrailheadCard
                         key={zone.id}
                         zone={zone}
-                        groupSize={groupSize}
-                        permitId={permitId}
-                        selectedDate={selectedDate}
+                        {...cardProps}
                         imageUrl={imageUrls.length > 0 ? imageUrls[i % imageUrls.length] : null}
                         gradientIndex={i}
                       />
@@ -279,14 +351,12 @@ export default function TrailheadGrid({
             ))
         })()
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {available.map((zone, i) => (
             <TrailheadCard
               key={zone.id}
               zone={zone}
-              groupSize={groupSize}
-              permitId={permitId}
-              selectedDate={selectedDate}
+              {...cardProps}
               imageUrl={imageUrls.length > 0 ? imageUrls[i % imageUrls.length] : null}
               gradientIndex={i}
             />
@@ -299,15 +369,23 @@ export default function TrailheadGrid({
         label={`unavailable ${unavailable.length === 1 ? singular(noun) : noun}`}
         open={showUnavailable}
         onToggle={() => setShowUnavailable((v) => !v)}
-        cardProps={{ groupSize, permitId, selectedDate }}
+        cardProps={cardProps}
       />
       <CollapsedZones
         zones={notAllowed}
         label={`${notAllowed.length === 1 ? `${singular(noun)} that doesn't` : `${noun} that don't`} take a group of ${groupSize}`}
         open={showNotAllowed}
         onToggle={() => setShowNotAllowed((v) => !v)}
-        cardProps={{ groupSize, permitId, selectedDate }}
+        cardProps={cardProps}
       />
+      {photoZone && (
+        <PhotoDialog
+          zone={photoZone}
+          permitId={permitId}
+          area={placePhotoArea}
+          onClose={() => setPhotoZone(null)}
+        />
+      )}
     </div>
   )
 }
