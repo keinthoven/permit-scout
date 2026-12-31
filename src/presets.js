@@ -39,12 +39,11 @@ export const PRESETS = [
     name: 'Central Cascades Wilderness Overnight Permits',
     apiType: 'recgov',
     mapEmbed: 'https://caltopo.com/m/097ATKF',
-    // Mount Jefferson, Three Sisters, and two views of South Sister.
+    // Mount Jefferson, the Three Sisters, and Elk Lake.
     images: [
       'https://cdn.recreation.gov/public/2020/03/19/15/23/4675311_512b9f2e-a2f7-4292-8abb-4e4eee5bd642_700.webp',
       'https://cdn.recreation.gov/public/2020/03/26/22/03/300009_0a244d6c-da75-493b-a7f0-72e93f4982fe_700.webp',
       'https://cdn.recreation.gov/public/2019/02/11/22/53/267555_c39b0442-d367-4e4e-ae33-ed0837820d46_700.webp',
-      'https://cdn.recreation.gov/public/2019/02/11/23/29/233788_b146a488-ee3f-47d9-96ca-b6a467e14e52_700.webp',
     ],
   },
   {
