@@ -4,7 +4,7 @@ import { TODAY_STYLES } from '../bookableToday'
 import { computeBooking, URGENCY_STYLES } from '../bookingCalculator'
 
 // Soft pastel badge styles for the permit-type chip
-const PERMIT_TYPE_STYLES = {
+export const PERMIT_TYPE_STYLES = {
   quota: 'bg-sky-100 text-sky-800',
   lottery: 'bg-amber-100 text-amber-800',
   'self-issue': 'bg-emerald-100 text-emerald-800',
