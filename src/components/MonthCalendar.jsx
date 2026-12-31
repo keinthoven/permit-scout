@@ -75,7 +75,8 @@ export default function MonthCalendar({
     <section aria-label="Month calendar" aria-busy={loading} className="min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-1">
-          <h3 className="mr-auto sm:mr-2 text-xl font-semibold text-stone-800" aria-live="polite">
+          {/* Wide enough for "September 2027", so the arrows don't move between months. */}
+          <h3 className="mr-auto sm:mr-0 sm:w-44 shrink-0 whitespace-nowrap text-xl font-semibold text-stone-800" aria-live="polite">
             {monthName}
           </h3>
           <button
