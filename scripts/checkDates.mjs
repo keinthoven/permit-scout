@@ -93,6 +93,13 @@ async function reportedIssues() {
 }
 const marker = (finding) => `<!-- date-check:${fingerprint(finding)} -->`
 
+// Assigning the repo's owner makes GitHub email them.
+const openIssue = (title, paragraphs) =>
+  github('issues', {
+    method: 'POST',
+    body: JSON.stringify({ title, body: paragraphs.join('\n\n'), assignees: [env.GITHUB_REPOSITORY_OWNER] }),
+  })
+
 async function check(everything) {
   const saved = JSON.parse(await readFile(SAVED, 'utf8'))
   const ids = permitsToCheck(today, saved, everything)
@@ -113,17 +120,14 @@ async function check(everything) {
   if (fresh.length > 0) {
     // Wake Claude first. If that fails, no issue is saved and the next check tries again.
     await wakeClaude('findings', fresh)
-    await github('issues', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: `Permit dates to review: ${[...new Set(fresh.map((f) => f.permit))].join(', ')}`,
-        body: [
-          ...fresh.map(describe),
-          'Claude is preparing an update to review. This issue closes itself once the app matches the listing.',
-          ...fresh.map(marker),
-        ].join('\n\n'),
-      }),
-    })
+    await openIssue(
+      `Permit dates to review: ${[...new Set(fresh.map((f) => f.permit))].join(', ')}`,
+      [
+        ...fresh.map(describe),
+        'Claude is preparing an update with a preview, and will post it in the Permit Scout project. This issue closes itself once the app matches the listing.',
+        ...fresh.map(marker),
+      ]
+    )
   } else if (findings.length > 0) {
     console.log('Already reported.')
   }
@@ -157,9 +161,13 @@ const PRETEND = {
 const actions = {
   check: () => check(false),
   everything: () => check(true),
-  pretend: () => {
+  pretend: async () => {
     console.log(describe(PRETEND))
-    return wakeClaude('pretend', [PRETEND])
+    await wakeClaude('pretend', [PRETEND])
+    await openIssue('[Test] Permit dates to review: Central Cascades', [
+      'This is a test of the email. The date below is made up. You can close this issue.',
+      describe(PRETEND),
+    ])
   },
   'test-ring': () => wakeClaude('test-ring'),
   save,
