@@ -82,10 +82,11 @@ describe('annual releases', () => {
     expect(phase(RMNP, '2027-07-15', '2027-03-01T07:59:00-07:00')).toBe('today')
     expect(phase(RMNP, '2027-07-15', '2027-03-01T08:00:00-07:00')).toBe('released')
   })
-  it('uses the first Tuesday in April for Central Cascades and says it is unconfirmed', () => {
+  it('uses the first Tuesday in April for Central Cascades and flags unconfirmed years', () => {
     const r = getRelease(CASCADES, '2027-07-15', DEC_29)
     expect(r.headline).toBe('Not on sale yet. Opens Tue, Apr 6, 2027 at 7 AM PT')
-    expect(r.detail).toContain('confirmed')
+    expect(r.detail).toBeNull()
+    expect(getRelease(CASCADES, '2028-07-15', DEC_29).detail).toContain('confirmed')
     expect(getRelease(CASCADES, '2026-07-15', DEC_29).phase).toBe('released')
   })
 })
