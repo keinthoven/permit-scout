@@ -1,0 +1,243 @@
+{
+ "capturedAt": "2026-12-31 PT",
+ "content": {
+  "name": "Joshua Tree National Park Wilderness Backpacking Permits",
+  "divisions": {
+   "4675329001": {
+    "name": "Boy Scout Trail Campsite #1",
+    "district": "Boy Scout Trail Designated Backpacking Site",
+    "is_hidden": false
+   },
+   "4675329002": {
+    "name": "Boy Scout Trail Campsite #2",
+    "district": "Boy Scout Trail Designated Backpacking Site",
+    "is_hidden": false
+   },
+   "4675329010": {
+    "name": "Boy Scout Trail Campsite #10",
+    "district": "Boy Scout Trail Designated Backpacking Site",
+    "is_hidden": false
+   },
+   "4675329012": {
+    "name": "Boy Scout Trail Campsite #12",
+    "district": "Boy Scout Trail Designated Backpacking Site",
+    "is_hidden": false
+   },
+   "4675329015": {
+    "name": "Boy Scout Trail Campsite #15",
+    "district": "Boy Scout Trail Designated Backpacking Site",
+    "is_hidden": true
+   },
+   "4675329019": {
+    "name": "Black Rock Zone",
+    "district": "Joshua Tree Overnight Backpacking",
+    "is_hidden": false
+   },
+   "4675329027": {
+    "name": "Pine City Zone",
+    "district": "Joshua Tree Overnight Backpacking",
+    "is_hidden": false
+   }
+  },
+  "rules": [
+   {
+    "division_id": "4675329001",
+    "name": "MaxGroupSize",
+    "value": 4,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329002",
+    "name": "MaxGroupSize",
+    "value": 7,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329010",
+    "name": "MaxGroupSize",
+    "value": 4,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329012",
+    "name": "MaxGroupSize",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329015",
+    "name": "MaxGroupSize",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329019",
+    "name": "MaxGroupSize",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "4675329027",
+    "name": "MaxGroupSize",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "ALL_DIVISIONS",
+    "name": "MinGroupSize",
+    "value": 1,
+    "inactive": false
+   }
+  ]
+ },
+ "availability": {
+  "march": {
+   "4675329001": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 1,
+       "remaining": 1
+      },
+      "2027-03-13": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329002": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 1,
+       "remaining": 1
+      },
+      "2027-03-13": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329010": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 1,
+       "remaining": 1
+      },
+      "2027-03-13": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329012": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 1,
+       "remaining": 0
+      },
+      "2027-03-13": {
+       "total": 1,
+       "remaining": 0
+      }
+     }
+    }
+   },
+   "4675329019": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 99999,
+       "remaining": 99999
+      },
+      "2027-03-13": {
+       "total": 99999,
+       "remaining": 99999
+      }
+     }
+    }
+   },
+   "4675329027": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-03-12": {
+       "total": 2,
+       "remaining": 2
+      },
+      "2027-03-13": {
+       "total": 2,
+       "remaining": 0
+      }
+     }
+    }
+   }
+  },
+  "july": {
+   "4675329001": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329002": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329010": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329012": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 1,
+       "remaining": 1
+      }
+     }
+    }
+   },
+   "4675329019": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 99999,
+       "remaining": 99999
+      }
+     }
+    }
+   },
+   "4675329027": {
+    "quota_type_maps": {
+     "ConstantQuotaUsageDaily": {
+      "2027-07-05": {
+       "total": 2,
+       "remaining": 2
+      }
+     }
+    }
+   }
+  }
+ }
+}

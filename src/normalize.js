@@ -21,13 +21,16 @@ import { readGroupLimits } from './groupFit'
 //
 // quotaUnit (what total/remaining count; see groupFit.js):
 //   'people' — daily entry spots, one per person (the default)
-//   'groups' — group permits (Central Cascades, most Enchantments zones)
-//   'sites'  — physical campsites at a fixed location (RMNP)
+//   'groups' — group permits (Central Cascades, most Enchantments zones,
+//              Joshua Tree camping zones)
+//   'sites'  — physical campsites at a fixed location (RMNP, Joshua Tree)
 
 // Recreation.gov reports sentinel totals for entry points with no quota cap
 // (999999 for self-issue trailheads, 900000 for Desolation in winter); these
 // should display as "Unlimited", not a number.
 const UNLIMITED_QUOTA = 900000
+// The same for the permititinerary backend (Joshua Tree zones).
+const UNLIMITED_SITES = 99999
 
 // On days nobody has booked yet, Recreation.gov counts an Enchantments group zone
 // in people: 32 of 32 instead of 4 of 4 groups. Seen in all of the 2025 and 2026
@@ -192,13 +195,13 @@ function rmnpCapacityLabel(description, { minGroup, maxGroup }) {
   return caption?.startsWith(range) ? caption : range
 }
 
-// permititinerary backend (RMNP wilderness camping).
+// permititinerary backend (RMNP and Joshua Tree wilderness camping).
 //
 // `perDivisionAvailability` is the { divisionId: payload | null } map produced
 // by getPermitItineraryAvailability. Each payload's quota_type_maps can hold two
 // maps keyed by date: ConstantQuotaUsageDaily counts campsites and
 // QuotaUsageByMemberDaily counts people. We want the campsites.
-export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
+export function normalizeRmnp(content, perDivisionAvailability, selectedDate, preset = null) {
   const divisions = content?.divisions || {}
   const groupLimits = readGroupLimits(content)
   const zones = []
@@ -241,7 +244,8 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
       status,
       releaseDate,
       district: div.district || null,
-      quotaUnit: 'sites',
+      unlimited: total !== null && total >= UNLIMITED_SITES,
+      quotaUnit: preset?.zoneDistricts?.includes(div.district) ? 'groups' : 'sites',
       ...limits,
       capacityLabel: rmnpCapacityLabel(div.description, limits),
       viewOrder: div.view_order ?? 9999,
@@ -252,7 +256,7 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
   zones.sort(
     (a, b) =>
       (a.district || '').localeCompare(b.district || '') ||
-      a.name.localeCompare(b.name)
+      a.name.localeCompare(b.name, 'en', { numeric: true })
   )
   return zones
 }

@@ -14,9 +14,9 @@ const GRADIENTS = [
 ]
 
 const REMAINING_LABELS = {
-  people: 'spots left',
-  sites: 'sites left',
-  groups: 'group permits left',
+  people: ['spot left', 'spots left'],
+  sites: ['site left', 'sites left'],
+  groups: ['group permit left', 'group permits left'],
 }
 
 const REMAINING_COLORS = {
@@ -235,7 +235,7 @@ export default function TrailheadCard({
                 <span className={`text-xl font-bold ${REMAINING_COLORS[availability] || 'text-stone-700'}`}>
                   {remaining}
                 </span>{' '}
-                {REMAINING_LABELS[quotaUnit]}
+                {REMAINING_LABELS[quotaUnit][remaining === 1 ? 0 : 1]}
                 {total !== null && `, out of ${total}`}
               </>
             )}

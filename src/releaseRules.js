@@ -7,7 +7,7 @@
 // Yosemite reports its full quota. So the release date is worked out here.
 //
 // Real quota in the live data beats a rule, so a stale rule can't hide permits
-// that are on sale. Lotteries with quotaBeforeRelease are the exception, because
+// that are on sale. Rules with quotaBeforeRelease are the exception, because their
 // live data can show quota before it can be booked.
 //
 // Recheck these every season. Leave `time` null when no official page gives an
@@ -143,7 +143,14 @@ export const RELEASE_RULES = {
   // Death Valley
   4675343: { type: 'months-ahead', months: 6, time: null, timezone: PT },
   // Joshua Tree
-  4675329: { type: 'months-ahead', months: 6, time: null, timezone: PT },
+  4675329: {
+    type: 'months-ahead',
+    months: 6,
+    time: null,
+    timezone: PT,
+    // Live data runs 14 nights (the longest stay) past the last start date on sale.
+    quotaBeforeRelease: true,
+  },
   // King Range
   445864: { type: 'days-ahead', days: 90, time: '07:00', timezone: PT },
   // Lassen. The listing says 10 AM Eastern.
