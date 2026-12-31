@@ -112,7 +112,6 @@ export default function TrailheadCard({
   imageUrl,
   gradientIndex,
   openDays,
-  onShowMonth,
   placePhotoArea,
   onShowPhoto,
 }) {
@@ -260,16 +259,10 @@ export default function TrailheadCard({
 
         {/* CTA */}
         <div className="mt-auto pt-1">
-          {showsMonth && (
-            <button
-              onClick={() => onShowMonth(zone.id)}
-              aria-label={`See ${name} in the calendar`}
-              className="mb-1.5 text-sm font-medium text-green-700 hover:underline text-left"
-            >
-              {openCount > 0
-                ? `Open ${openCount} ${openCount === 1 ? 'day' : 'days'} in ${monthName}`
-                : `See ${monthName} calendar`}
-            </button>
+          {showsMonth && openCount > 0 && (
+            <p className="mb-1.5 text-sm text-stone-600">
+              Open {openCount} {openCount === 1 ? 'day' : 'days'} in {monthName}
+            </p>
           )}
           <a
             href={ctaUrl}
