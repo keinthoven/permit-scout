@@ -198,27 +198,17 @@ export default function TrailheadCard({
           <h3 className="text-white font-bold text-sm leading-snug drop-shadow">{name}</h3>
           <Badge zone={zone} groupSize={groupSize} />
         </div>
-        {/* Mouse shortcut for the photo button below. */}
         {photo && (
           <button
             onClick={() => onShowPhoto(zone)}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="absolute inset-0 w-full cursor-zoom-in"
+            aria-label={`See photo: ${photo.caption}`}
+            className="absolute inset-0 w-full cursor-zoom-in rounded-t-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
           />
         )}
       </div>
 
       {/* Body */}
       <div className="p-3 flex-1 flex flex-col gap-2">
-        {photo && (
-          <button
-            onClick={() => onShowPhoto(zone)}
-            className="text-xs font-medium text-green-700 hover:underline text-left"
-          >
-            See photo: {photo.caption}
-          </button>
-        )}
         {placePhotoArea && !photo && (
           <a
             href={photoSearchUrl({ permitId, zone, area: placePhotoArea })}
