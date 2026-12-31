@@ -1,0 +1,822 @@
+{
+ "capturedAt": "2026-12-29 PT",
+ "rmnpContent": {
+  "divisions": {
+   "4675320086": {
+    "name": "Goblins Forest (Snow-free average: June 7)",
+    "code": "",
+    "district": "Longs Peak",
+    "description": "<p>Average Snow Melt-Out Date: June 7</p>\n<p>Number of Sites:  6 (1-7 people per site)\t\t</p>\n<p>Elevation:  10,120 ft.</p>\n<p>Elevation Change:  720 ft. gain</p>\n<p>Distance:  1.2 mi. from Longs Peak TH\t\t\t\t\t</p>\n<p>Privy:  Yes</p>"
+   },
+   "4675320001": {
+    "name": "Aspen Meadow Group (Snow-free average: May 31)",
+    "code": "",
+    "district": "North Fork",
+    "description": "<p>Average Snow Melt-Out Date: May 31</p>\n<p>Number of Sites:  1 Group site (8-12 people)\t\t</p>\n<p>Elevation:  9,520 ft.</p>\n<p>Elevation Change:  1,560 ft. gain</p>\n<p>Distance:  5.9 mi. from Dunraven TH\t</p>\n<p>Privy:  Yes</p>"
+   },
+   "4675320082": {
+    "name": "Boulderfield 1 (One 2-person tent) (Snow-free average: June 19)",
+    "code": "",
+    "district": "Longs Peak",
+    "description": "<p>Average Snow Melt-Out Date: June 19</p>\n<p>Number of Sites:  4 sites inside rock rings (1-3 people, one 2-person tent per site)\t\t</p>\n<p>Elevation:  12,760 ft.</p>\n<p>Elevation Change: 3,360 ft. gain\t</p>\n<p>Distance:  6 mi. from Longs Peak TH\t\t\t\t\t\t </p>\n<p>Privy:  Yes</p>"
+   },
+   "4675320083": {
+    "name": "Boulderfield 2 (Two 2-person tents) (Snow-free average: June 19)",
+    "code": "",
+    "district": "Longs Peak",
+    "description": "<p>Average Snow Melt-Out Date: June 19</p>\n<p>Number of Sites:  1 sites inside a rock rings (1-7 people, maximum two 2-person tents per site)\t\t</p>\n<p>Elevation:  12,760 ft.</p>\n<p>Elevation Change: 3,360 ft. gain</p>\n<p>Distance:  6 mi. from Longs Peak TH\t\t\t\t\t\t\t </p>\n<p>Privy:  Yes</p>"
+   },
+   "4675320182": {
+    "name": "Tonahutu Meadows (Snow-free average: July 3)",
+    "code": "",
+    "district": "Tonahutu",
+    "description": "<p>This route going over the Continental Divide can be impassable and/or hazardous until early July due to snow and avalanche conditions. For your personal safety and the protection of the wilderness resource, it is discouraged to attempt this route prior to these dates.                        </p>\n<p>Average Snow Melt-Out Date: July 5</p>\n<p>Number of Sites:  1 Group/Stock site (8-12 people)       </p>\n<p>Elevation:  10,160 ft.</p>\n<p>Elevation Change: 1,360 ft. gain from Green Mtn. TH\t\t     \t\t\t\t\t\t\t\t</p>\n<p>Distance:  6.6 mi. from Green Mtn. TH\t        </p>\n<p>Privy:  No</p>"
+   },
+   "4675320223": {
+    "name": "Mirror Lake (Snow-free average: July 13)",
+    "code": "",
+    "district": "Hague Creek",
+    "description": "<p>Average Snow Melt-Out Date: July 13</p><p>Number of Sites: 3</p><p>Elevation: 11,000 ft.</p><p>Elevation Change: Net gain 1,000 ft. from Corral Creek TH, Net gain 2,000 ft. from Pingree Park TH (2,730 ft. gain; 730 ft. loss)</p><p>Distance: 6 mi. from Corral Creek TH, 7.9 mi. from Pingree Park TH</p><p>Privy: No</p>"
+   },
+   "4675320055": {
+    "name": "Sprague Lake Accessible Site [WF] (Snow-free average: June 1)",
+    "code": "",
+    "district": "Sprague Lake Accessible Site",
+    "description": "<p>The Sprague Lake Accessible site is reserved for persons with disabilities.</p>\n<p>If this applies to you or someone in your party, please call the Wilderness Office for reservation information.  (970) 586-1242</p>\n\n<p>Average Snow Melt-Out Date: June 1</p>\n<p>Number of Sites:  1 (maximum of 12 people) \t                        </p>\n<p>Elevation:  8,730 ft.</p>\n<p>Elevation Change:  20 ft. gain\t</p>\n<p>Distance:  0.5 mi. from Sprague Lake TH\t\t\t\t\t\t</p>\n<p>Privy:  Yes </p>"
+   }
+  },
+  "rules": [
+   {
+    "division_id": "4675320001",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320001",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 8,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320055",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 12,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320055",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320082",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 3,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320082",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320083",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 5,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320083",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320086",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 7,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320086",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320182",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 7,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320182",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320223",
+    "name": "MaxGroupSize",
+    "operation": "LTE",
+    "value": 7,
+    "inactive": false
+   },
+   {
+    "division_id": "4675320223",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   }
+  ]
+ },
+ "yosemiteContent": {
+  "divisions": {
+   "44585907": {
+    "name": "Cathedral Lakes",
+    "code": "871"
+   },
+   "44585906": {
+    "name": "Budd Creek (cross-country only)",
+    "code": "872"
+   }
+  },
+  "rules": [
+   {
+    "division_id": "44585906",
+    "name": "MaxGroupSize",
+    "operation": "GroupSizeLessThan",
+    "value": 8,
+    "inactive": false
+   },
+   {
+    "division_id": "44585906",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "44585907",
+    "name": "MaxGroupSize",
+    "operation": "GroupSizeLessThan",
+    "value": 15,
+    "inactive": false
+   },
+   {
+    "division_id": "44585907",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   },
+   {
+    "division_id": "ALL_DIVISIONS",
+    "name": "MaxGroupSize",
+    "operation": "GroupSizeLessThan",
+    "value": 15,
+    "inactive": false
+   },
+   {
+    "division_id": "ALL_DIVISIONS",
+    "name": "MinGroupSize",
+    "operation": "GTE",
+    "value": 1,
+    "inactive": false
+   }
+  ]
+ },
+ "hooverContent": {
+  "divisions": {
+   "8560": {
+    "name": "Buckeye Creek",
+    "code": "HH068"
+   }
+  },
+  "rules": [
+   {
+    "division_id": "ALL_DIVISIONS",
+    "name": "MaxGroupSize",
+    "operation": "GroupSizeLessThan",
+    "value": 15,
+    "inactive": false
+   }
+  ]
+ },
+ "cascadesAug5": {
+  "payload": {
+   "availability": {
+    "467531100": {
+     "division_id": "467531100",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531101": {
+     "division_id": "467531101",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311010": {
+     "division_id": "4675311010",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 5,
+       "remaining": 4,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311011": {
+     "division_id": "4675311011",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 4,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311012": {
+     "division_id": "4675311012",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 1,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311013": {
+     "division_id": "4675311013",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311014": {
+     "division_id": "4675311014",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311015": {
+     "division_id": "4675311015",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 7,
+       "remaining": 6,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311016": {
+     "division_id": "4675311016",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311017": {
+     "division_id": "4675311017",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 5,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311019": {
+     "division_id": "4675311019",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531102": {
+     "division_id": "467531102",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 1,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311020": {
+     "division_id": "4675311020",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311021": {
+     "division_id": "4675311021",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311022": {
+     "division_id": "4675311022",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311023": {
+     "division_id": "4675311023",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 4,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311024": {
+     "division_id": "4675311024",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311025": {
+     "division_id": "4675311025",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311026": {
+     "division_id": "4675311026",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 0,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311028": {
+     "division_id": "4675311028",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311029": {
+     "division_id": "4675311029",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531103": {
+     "division_id": "467531103",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 8,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311030": {
+     "division_id": "4675311030",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531104": {
+     "division_id": "467531104",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531105": {
+     "division_id": "467531105",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531106": {
+     "division_id": "467531106",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531107": {
+     "division_id": "467531107",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531108": {
+     "division_id": "467531108",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 7,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531109": {
+     "division_id": "467531109",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531110": {
+     "division_id": "467531110",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531111": {
+     "division_id": "467531111",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 4,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311110": {
+     "division_id": "4675311110",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 5,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311111": {
+     "division_id": "4675311111",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311112": {
+     "division_id": "4675311112",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311113": {
+     "division_id": "4675311113",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 0,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311114": {
+     "division_id": "4675311114",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 4,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "4675311115": {
+     "division_id": "4675311115",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531112": {
+     "division_id": "467531112",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531113": {
+     "division_id": "467531113",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 0,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531114": {
+     "division_id": "467531114",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 7,
+       "remaining": 3,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531115": {
+     "division_id": "467531115",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531116": {
+     "division_id": "467531116",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531117": {
+     "division_id": "467531117",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 7,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531118": {
+     "division_id": "467531118",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 7,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531119": {
+     "division_id": "467531119",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531120": {
+     "division_id": "467531120",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 4,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531121": {
+     "division_id": "467531121",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 0,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531122": {
+     "division_id": "467531122",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 1,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531123": {
+     "division_id": "467531123",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 0,
+       "remaining": 0,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531124": {
+     "division_id": "467531124",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531125": {
+     "division_id": "467531125",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531126": {
+     "division_id": "467531126",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 3,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531127": {
+     "division_id": "467531127",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 2,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    },
+    "467531128": {
+     "division_id": "467531128",
+     "date_availability": {
+      "2026-08-05T00:00:00Z": {
+       "total": 2,
+       "remaining": 1,
+       "show_walkup": false,
+       "is_secret_quota": false
+      }
+     }
+    }
+   }
+  }
+ }
+}

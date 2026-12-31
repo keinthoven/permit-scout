@@ -1,8 +1,10 @@
+import { readGroupLimits } from './groupFit'
+
 // Normalizes availability data from all Recreation.gov permit backends into a
 // single `zone` shape the Permit Checker UI renders:
 //
 //   { id, code, name, description, remaining, total, status, releaseDate,
-//     quotaUnit, capacityLabel?, notice? }
+//     quotaUnit, minGroup, maxGroup, capacityLabel?, notice? }
 //
 // status:
 //   'open'         — released; remaining/total are live counts
@@ -17,19 +19,20 @@
 //   'failed'       — the request for this campsite failed (RMNP), so its
 //                    availability is unknown
 //
-// quotaUnit:
-//   'entries' — total/remaining are daily entry slots for groups (Yosemite,
-//               Inyo, Desolation, Central Cascades — the default).
-//   'sites'   — total/remaining are physical campsites at a fixed location
-//               (RMNP). Each site has its own capacity; see capacityLabel.
+// quotaUnit (what total/remaining count; see groupFit.js):
+//   'people' — daily entry spots, one per person (the default)
+//   'groups' — group permits (Central Cascades)
+//   'sites'  — physical campsites at a fixed location (RMNP)
 
 // Recreation.gov reports sentinel totals for entry points with no quota cap
 // (999999 for self-issue trailheads, 900000 for Desolation in winter); these
 // should display as "Unlimited", not a number.
 const UNLIMITED_QUOTA = 900000
 
-// Legacy /api/permits backend (Desolation, Central Cascades, …).
-export function normalizeRecgov(availability, divisions, selectedDate) {
+// Legacy /api/permits backend (Desolation, Central Cascades, …). This backend
+// doesn't say what it counts or how big a group can be, so that comes from the
+// preset.
+export function normalizeRecgov(availability, divisions, selectedDate, preset = null) {
   const raw = availability?.payload?.availability
   if (!raw) return []
 
@@ -56,7 +59,9 @@ export function normalizeRecgov(availability, divisions, selectedDate) {
       unlimited: total !== null && total >= UNLIMITED_QUOTA,
       status,
       releaseDate: null,
-      quotaUnit: 'entries',
+      quotaUnit: preset?.quotaUnit || 'people',
+      minGroup: null,
+      maxGroup: preset?.maxGroup ?? null,
     }
   })
 }
@@ -81,6 +86,7 @@ function extractNotice(description) {
 export function normalizeYosemite(content, availability, selectedDate, walkUp = null) {
   const divisions = content?.divisions || {}
   const dayMap = availability?.[selectedDate] || {}
+  const groupLimits = readGroupLimits(content)
   const zones = []
 
   for (const [internalId, div] of Object.entries(divisions)) {
@@ -139,7 +145,8 @@ export function normalizeYosemite(content, availability, selectedDate, walkUp = 
       status,
       releaseDate,
       viewOrder: div.view_order ?? 9999,
-      quotaUnit: 'entries',
+      quotaUnit: 'people',
+      ...groupLimits(internalId),
     })
   }
 
@@ -162,13 +169,24 @@ function extractRmnpCapacity(description) {
   return match[1].trim().replace(/(\d)-(\d)/g, '$1–$2')
 }
 
+// The description's caption can include tent limits, so prefer it, unless it is
+// missing or disagrees with the limits Recreation.gov applies to bookings.
+function rmnpCapacityLabel(description, { minGroup, maxGroup }) {
+  const caption = extractRmnpCapacity(description)
+  if (!maxGroup) return caption
+  const range = `${minGroup ?? 1}–${maxGroup} people`
+  return caption?.startsWith(range) ? caption : range
+}
+
 // permititinerary backend (RMNP wilderness camping).
 //
 // `perDivisionAvailability` is the { divisionId: payload | null } map produced
-// by getPermitItineraryAvailability. Each payload's quota_type_maps has one
-// usage map (typically ConstantQuotaUsageDaily) keyed by date.
+// by getPermitItineraryAvailability. Each payload's quota_type_maps can hold two
+// maps keyed by date: ConstantQuotaUsageDaily counts campsites and
+// QuotaUsageByMemberDaily counts people. We want the campsites.
 export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
   const divisions = content?.divisions || {}
+  const groupLimits = readGroupLimits(content)
   const zones = []
 
   for (const [internalId, div] of Object.entries(divisions)) {
@@ -183,9 +201,7 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
       total = null
       releaseDate = null
     } else {
-      const quotaMaps = payload.quota_type_maps || {}
-      const firstMap = Object.values(quotaMaps)[0] || {}
-      const cell = firstMap[selectedDate]
+      const cell = payload.quota_type_maps?.ConstantQuotaUsageDaily?.[selectedDate]
       if (!cell) {
         status = 'no-quota'
         remaining = null
@@ -199,7 +215,7 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
       }
     }
 
-    const isGroupSite = /\bGroup\b/i.test(div.name || '')
+    const limits = groupLimits(internalId)
 
     zones.push({
       id: internalId,
@@ -212,8 +228,8 @@ export function normalizeRmnp(content, perDivisionAvailability, selectedDate) {
       releaseDate,
       district: div.district || null,
       quotaUnit: 'sites',
-      capacityLabel: extractRmnpCapacity(div.description),
-      isGroupSite,
+      ...limits,
+      capacityLabel: rmnpCapacityLabel(div.description, limits),
       viewOrder: div.view_order ?? 9999,
     })
   }

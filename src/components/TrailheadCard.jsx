@@ -1,3 +1,5 @@
+import { groupAvailability, groupLimitReason } from '../groupFit'
+
 const GRADIENTS = [
   'from-emerald-800 to-teal-900',
   'from-green-700 to-emerald-900',
@@ -9,6 +11,18 @@ const GRADIENTS = [
   'from-cyan-700 to-teal-900',
 ]
 
+const REMAINING_LABELS = {
+  people: 'Spots left',
+  sites: 'Sites left',
+  groups: 'Group permits left',
+}
+
+const REMAINING_COLORS = {
+  available: 'text-green-600',
+  limited: 'text-amber-500',
+  full: 'text-red-500',
+}
+
 function formatReleaseDate(releaseDate) {
   if (!releaseDate) return null
   const d = new Date(releaseDate)
@@ -17,8 +31,16 @@ function formatReleaseDate(releaseDate) {
 }
 
 function Badge({ zone, groupSize }) {
-  const { status, remaining } = zone
+  const { status } = zone
+  const availability = groupAvailability(zone, groupSize)
+  const limitReason = groupLimitReason(zone, groupSize)
 
+  if (limitReason)
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold bg-stone-200 text-stone-600 rounded-full whitespace-nowrap">
+        {limitReason}
+      </span>
+    )
   if (status === 'no-quota')
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-stone-200 text-stone-500 rounded-full">
@@ -55,19 +77,19 @@ function Badge({ zone, groupSize }) {
         Not yet released
       </span>
     )
-  if (status === 'no-data' || remaining === null)
+  if (availability === null)
     return (
       <span className="px-2.5 py-1 text-xs font-medium bg-stone-100 text-stone-500 rounded-full">
         No data
       </span>
     )
-  if (remaining === 0)
+  if (availability === 'full')
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-red-500 text-white rounded-full">
         Full
       </span>
     )
-  if (remaining < groupSize)
+  if (availability === 'limited')
     return (
       <span className="px-2.5 py-1 text-xs font-semibold bg-amber-400 text-amber-900 rounded-full">
         Limited
@@ -95,19 +117,21 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
     quotaUnit,
     capacityLabel,
   } = zone
-  const isSites = quotaUnit === 'sites'
-  const totalLabel = isSites ? 'Sites at location' : 'Daily Quota'
+  const totalLabel = quotaUnit === 'sites' ? 'Sites at location' : 'Daily Quota'
+  const availability = groupAvailability(zone, groupSize)
+  const isNotAllowed = groupLimitReason(zone, groupSize) !== null
   const gradient = GRADIENTS[gradientIndex % GRADIENTS.length]
 
   const isUnavailable = status === 'no-quota'
   const isNotReleased = status === 'not-released'
-  const isFull = status === 'open' && remaining === 0
+  const isFull = availability === 'full'
   const isWalkUp = status === 'walk-up'
   const isClosed = status === 'closed'
   const isFailed = status === 'failed'
-  const isDimmed = isUnavailable || isFull || isClosed
+  const isDimmed = isUnavailable || isFull || isClosed || isNotAllowed
   const isBookable =
-    lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed)
+    !isNotAllowed &&
+    (lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed))
 
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
@@ -119,7 +143,8 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
     : `${listingUrl}/registration/detailed-availability?type=permit&date=${selectedDate}`
 
   let ctaLabel = 'Book on Recreation.gov →'
-  if (isUnavailable) ctaLabel = 'No quota reported'
+  if (isNotAllowed) ctaLabel = `Not for a group of ${groupSize}`
+  else if (isUnavailable) ctaLabel = 'No quota reported'
   else if (isFailed) ctaLabel = 'Check on Recreation.gov →'
   else if (isClosed) ctaLabel = 'Closed'
   else if (isWalkUp) ctaLabel = 'Walk-up permits only'
@@ -178,18 +203,14 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
             remaining !== null && (
               <div>
                 <p className="text-xs text-stone-400 uppercase tracking-wide">
-                  {isSites ? 'Sites left' : 'Available'}
+                  {REMAINING_LABELS[quotaUnit]}
                 </p>
                 {unlimited ? (
                   <p className="text-2xl font-bold text-green-600">Unlimited</p>
                 ) : (
                   <p
                     className={`text-2xl font-bold ${
-                      remaining === 0
-                        ? 'text-red-500'
-                        : remaining < groupSize
-                        ? 'text-amber-500'
-                        : 'text-green-600'
+                      REMAINING_COLORS[availability] || 'text-stone-700'
                     }`}
                   >
                     {remaining}
@@ -215,7 +236,7 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
             className={`block w-full text-center py-2.5 rounded-xl text-sm font-semibold transition-colors ${
               isBookable
                 ? 'bg-green-800 hover:bg-green-700 text-white'
-                : isFailed
+                : isFailed && !isNotAllowed
                 ? 'bg-stone-100 hover:bg-stone-200 text-stone-700'
                 : 'bg-stone-100 text-stone-400 pointer-events-none'
             }`}

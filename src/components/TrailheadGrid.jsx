@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
+import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
 
 // Sort rank: available for group → limited → walk-up or couldn't load → full → not-released →
@@ -10,9 +11,31 @@ function rankZone(zone, groupSize) {
   if (zone.status === 'no-quota' || zone.status === 'no-data' || zone.status === 'closed') return 5
   if (zone.status === 'not-released') return 4
   if (zone.status === 'walk-up' || zone.status === 'failed') return 2
-  if (zone.remaining === 0) return 3
-  if (zone.remaining !== null && zone.remaining < groupSize) return 1
-  return 0
+  return { limited: 1, full: 3 }[groupAvailability(zone, groupSize)] ?? 0
+}
+
+const singular = (noun) => noun.replace(/s$/, '')
+
+function CollapsedZones({ zones, label, open, onToggle, cardProps }) {
+  if (zones.length === 0) return null
+  return (
+    <div className="mt-8">
+      <button
+        onClick={onToggle}
+        aria-expanded={open}
+        className="text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors"
+      >
+        {open ? '▾ Hide' : '▸ Show'} {zones.length} {label}
+      </button>
+      {open && (
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {zones.map((zone, i) => (
+            <TrailheadCard key={zone.id} zone={zone} imageUrl={null} gradientIndex={i} {...cardProps} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function TrailheadGrid({
@@ -31,6 +54,7 @@ export default function TrailheadGrid({
 }) {
   const [search, setSearch] = useState('')
   const [showUnavailable, setShowUnavailable] = useState(false)
+  const [showNotAllowed, setShowNotAllowed] = useState(false)
 
   const imageUrls = useMemo(
     () =>
@@ -53,29 +77,29 @@ export default function TrailheadGrid({
     ? sorted.filter((z) => z.name.toLowerCase().includes(query))
     : sorted
 
-  // "no-quota" entry points (no quota at all for the selected date) are hidden
-  // behind a toggle; everything else renders in the main grid.
-  const available = searched.filter((z) => z.status !== 'no-quota')
-  const unavailable = searched.filter((z) => z.status === 'no-quota')
+  // Zones that don't take a group this size, and "no-quota" entry points (no
+  // quota at all for the selected date), are hidden behind toggles; everything
+  // else renders in the main grid.
+  const notAllowed = searched.filter((z) => !allowsGroup(z, groupSize))
+  const allowed = searched.filter((z) => allowsGroup(z, groupSize))
+  const available = allowed.filter((z) => z.status !== 'no-quota')
+  const unavailable = allowed.filter((z) => z.status === 'no-quota')
 
-  // Site-based permits (RMNP) measure remaining in physical campsites, not
-  // entry slots — group-size math doesn't apply, so just count locations with
-  // any availability and label it accordingly.
+  // The header and the failure notice only cover zones the group could book.
   const isSites = zones[0]?.quotaUnit === 'sites'
-  const availableForGroup = zones.filter((z) =>
-    z.status === 'open' &&
-    z.remaining !== null &&
-    (isSites ? z.remaining > 0 : z.remaining >= groupSize)
+  const zonesForGroup = zones.filter((z) => allowsGroup(z, groupSize))
+  const availableForGroup = zonesForGroup.filter(
+    (z) => groupAvailability(z, groupSize) === 'available'
   ).length
   const totalZones = zones.length
-  const failed = zones.filter((z) => z.status === 'failed')
+  const failed = zonesForGroup.filter((z) => z.status === 'failed')
+  const groupNote = getPreset(permitId)?.groupNote
   const notOnSale = release != null && release.phase !== 'released'
   const noun = isSites
     ? 'campsites'
     : showFilters
     ? 'entry points'
     : 'destination zones'
-  const availabilityLabel = isSites ? 'with availability' : 'available for your group'
 
   const formattedDate = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
@@ -94,7 +118,7 @@ export default function TrailheadGrid({
   // whatever parameters it is given.
   const linkLosesDate =
     getPreset(permitId)?.apiType === 'permitinyo' &&
-    zones.some((z) => z.status === 'open' && z.remaining > 0)
+    zonesForGroup.some((z) => z.status === 'open' && z.remaining > 0)
 
   return (
     <div className="mt-10">
@@ -111,11 +135,11 @@ export default function TrailheadGrid({
         <div className="text-left sm:text-right">
           {notOnSale ? (
             <span className="text-lg font-semibold text-sky-700">{release.shortLabel}</span>
-          ) : (
+          ) : zonesForGroup.length === 0 ? null : (
             <>
               <span className="text-3xl font-bold text-green-700">{availableForGroup}</span>
               <span className="text-stone-500 text-sm">
-                {' '}of {totalZones - failed.length} {noun} {availabilityLabel}
+                {' '}of {zonesForGroup.length - failed.length} {noun} available for your group
               </span>
             </>
           )}
@@ -127,11 +151,15 @@ export default function TrailheadGrid({
       {failed.length > 0 && (
         <LoadFailureNotice
           failed={failed}
-          total={totalZones}
+          total={zonesForGroup.length}
           noun={noun}
           retrying={retrying}
           onRetry={onRetryFailed}
         />
+      )}
+
+      {groupNote && groupSize > groupNote.over && (
+        <p className="mb-6 text-sm text-stone-600">{groupNote.text}</p>
       )}
 
       {linkLosesDate && (
@@ -183,10 +211,17 @@ export default function TrailheadGrid({
             Try a different date or check that the permit ID is correct.
           </p>
         </div>
-      ) : available.length === 0 && unavailable.length === 0 ? (
+      ) : searched.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
           <p className="text-4xl mb-3">🔍</p>
           <p className="text-lg font-medium">No {noun} match “{search.trim()}”.</p>
+        </div>
+      ) : allowed.length === 0 ? (
+        <div className="text-center py-16 text-stone-400">
+          <p className="text-4xl mb-3">👥</p>
+          <p className="text-lg font-medium">
+            None of these {noun} take a group of {groupSize}.
+          </p>
         </div>
       ) : available.length === 0 ? (
         <div className="text-center py-16 text-stone-400">
@@ -259,33 +294,20 @@ export default function TrailheadGrid({
         </div>
       )}
 
-      {/* Unavailable entry points — hidden behind a toggle */}
-      {unavailable.length > 0 && (
-        <div className="mt-8">
-          <button
-            onClick={() => setShowUnavailable((v) => !v)}
-            className="text-sm font-medium text-stone-500 hover:text-stone-700 transition-colors"
-          >
-            {showUnavailable ? '▾' : '▸'} {showUnavailable ? 'Hide' : 'Show'} {unavailable.length}{' '}
-            unavailable {unavailable.length === 1 ? noun.replace(/s$/, '') : noun}
-          </button>
-          {showUnavailable && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {unavailable.map((zone, i) => (
-                <TrailheadCard
-                  key={zone.id}
-                  zone={zone}
-                  groupSize={groupSize}
-                  permitId={permitId}
-                  selectedDate={selectedDate}
-                  imageUrl={null}
-                  gradientIndex={i}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <CollapsedZones
+        zones={unavailable}
+        label={`unavailable ${unavailable.length === 1 ? singular(noun) : noun}`}
+        open={showUnavailable}
+        onToggle={() => setShowUnavailable((v) => !v)}
+        cardProps={{ groupSize, permitId, selectedDate }}
+      />
+      <CollapsedZones
+        zones={notAllowed}
+        label={`${notAllowed.length === 1 ? `${singular(noun)} that doesn't` : `${noun} that don't`} take a group of ${groupSize}`}
+        open={showNotAllowed}
+        onToggle={() => setShowNotAllowed((v) => !v)}
+        cardProps={{ groupSize, permitId, selectedDate }}
+      />
     </div>
   )
 }

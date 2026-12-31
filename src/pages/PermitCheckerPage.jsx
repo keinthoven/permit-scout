@@ -120,7 +120,7 @@ export default function PermitCheckerPage() {
 
         setResults({
           date: selectedDate,
-          ...applyRelease(availability ? normalizeRecgov(availability, info?.zoneNames, selectedDate) : [], permitId, selectedDate),
+          ...applyRelease(availability ? normalizeRecgov(availability, info?.zoneNames, selectedDate, preset) : [], permitId, selectedDate),
           permitName: info?.name || preset?.name,
           media: (preset?.images || info?.photos || []).map((url) => ({ url })),
           mapImage: preset?.mapImage || null,
