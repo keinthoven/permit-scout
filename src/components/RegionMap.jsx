@@ -52,7 +52,12 @@ function FitBounds({ visibleIds }) {
         return acc
       }, [])
     if (bounds.length) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8, animate: true })
+      // Leaflet ignores a new zoom while one is still animating (250 ms), so
+      // wait it out. Quick taps on several filters then end in the right place.
+      const timer = setTimeout(() => {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8, animate: true })
+      }, 300)
+      return () => clearTimeout(timer)
     }
   }, [visibleIds, map])
   return null
