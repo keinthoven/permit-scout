@@ -18,8 +18,6 @@ npm test
 npm run build
 ```
 
-The photo and name lookup for some permits needs a RIDB key. It's optional: copy `.env.example` to `.env` and add yours. The key is built into the public site's code, so don't treat it as secret.
-
 ## Where things are
 
 - `src/releaseRules.js`: when each permit goes on sale. Check these every season.
@@ -30,4 +28,4 @@ The photo and name lookup for some permits needs a RIDB key. It's optional: copy
 
 ## Checks and deploys
 
-GitHub runs the tests and a build on every pull request. Vercel deploys `main` to the live site and forwards `/recgov` and `/ridb` requests to Recreation.gov (`vercel.json`).
+GitHub runs the tests and a build on every pull request. Vercel deploys `main` to the live site and forwards `/recgov` requests to Recreation.gov (`vercel.json`).

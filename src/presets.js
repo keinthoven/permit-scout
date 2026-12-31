@@ -5,7 +5,7 @@
 // If both are set, mapEmbed takes precedence.
 //
 // `images` is an optional pool of photo URLs cycled across the result cards
-// (used when the permit's API carries no media of its own).
+// (used instead of any photos in the permit's own API response).
 //
 // `apiType` selects the Recreation.gov backend:
 //   - 'recgov'          — legacy /api/permits endpoints (the default)
@@ -24,12 +24,28 @@ export const PRESETS = [
     name: 'Desolation Wilderness Permit',
     apiType: 'recgov',
     mapEmbed: 'https://caltopo.com/m/4JC9',
+    images: [
+      'https://cdn.recreation.gov/public/2018/09/21/17/52/233261_6ccfa491-d2d6-4998-ae4a-58974fd9b327_700.webp',
+      'https://cdn.recreation.gov/public/images/68571_700.webp',
+      'https://cdn.recreation.gov/public/images/68583_700.webp',
+      'https://cdn.recreation.gov/public/images/68614_700.webp',
+      'https://cdn.recreation.gov/public/images/68703_700.webp',
+      'https://cdn.recreation.gov/public/images/68764_700.webp',
+      'https://cdn.recreation.gov/public/images/68807_700.webp',
+    ],
   },
   {
     id: '4675311',
     name: 'Central Cascades Wilderness Overnight Permits',
     apiType: 'recgov',
     mapEmbed: 'https://caltopo.com/m/097ATKF',
+    // Mount Jefferson, Three Sisters, and two views of South Sister.
+    images: [
+      'https://cdn.recreation.gov/public/2020/03/19/15/23/4675311_512b9f2e-a2f7-4292-8abb-4e4eee5bd642_700.webp',
+      'https://cdn.recreation.gov/public/2020/03/26/22/03/300009_0a244d6c-da75-493b-a7f0-72e93f4982fe_700.webp',
+      'https://cdn.recreation.gov/public/2019/02/11/22/53/267555_c39b0442-d367-4e4e-ae33-ed0837820d46_700.webp',
+      'https://cdn.recreation.gov/public/2019/02/11/23/29/233788_b146a488-ee3f-47d9-96ca-b6a467e14e52_700.webp',
+    ],
   },
   {
     id: '445859',

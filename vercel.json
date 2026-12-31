@@ -5,10 +5,6 @@
       "destination": "https://www.recreation.gov/:path*"
     },
     {
-      "source": "/ridb/:path*",
-      "destination": "https://ridb.recreation.gov/:path*"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

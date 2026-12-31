@@ -1,5 +1,3 @@
-const RIDB_KEY = import.meta.env.VITE_RIDB_API_KEY
-
 function isServerOrProxyFailure(status) {
   return status >= 500
 }
@@ -37,62 +35,29 @@ export async function getPermitAvailability(permitId, date) {
   }
 }
 
-// Fetch permit/facility details (name, description) from RIDB
-export async function getPermitDetails(permitId) {
-  if (!RIDB_KEY) return null
-  try {
-    const res = await fetch(`/ridb/api/v1/facilities/${permitId}?apikey=${RIDB_KEY}`)
-    if (!res.ok) {
-      if (isServerOrProxyFailure(res.status)) {
-        throw new Error('Unable to reach permit details service right now. Please try again shortly.')
-      }
-      return null
-    }
-    return res.json()
-  } catch {
-    throw new Error('Unable to reach permit details service right now. Please try again shortly.')
-  }
-}
-
-// Fetch division (zone) names from the Recreation.gov permit endpoint.
-export async function getPermitDivisions(permitId) {
+// Fetch a permit's name, photos and division (zone) names.
+// Returns null if this backend doesn't have the permit.
+export async function getPermitInfo(permitId) {
   try {
     const res = await fetch(`/recgov/api/permits/${permitId}`)
     if (!res.ok) {
       if (isServerOrProxyFailure(res.status)) {
         throw new Error('Unable to reach Recreation.gov right now. Please try again in a minute.')
       }
-      return { map: {} }
+      return null
     }
-    const data = await res.json()
-    const divisions = data?.payload?.divisions || {}
+    const permit = (await res.json())?.payload
+    if (!permit) return null
     return {
-      map: Object.fromEntries(
-        Object.entries(divisions).map(([id, div]) => [id, div.name || id])
+      name: permit.name || null,
+      photos: (permit.media || []).filter((m) => m.type === 'Image' && m.url).map((m) => m.url),
+      zoneNames: Object.fromEntries(
+        Object.entries(permit.divisions || {}).map(([id, div]) => [id, div.name || id])
       ),
     }
   } catch (err) {
     if (isUserFacingNetworkError(err)) throw err
     throw new Error('Unable to reach Recreation.gov right now. Please try again in a minute.')
-  }
-}
-
-// Fetch photos for the permit area from RIDB
-export async function getFacilityMedia(permitId) {
-  if (!RIDB_KEY) return []
-  try {
-    const res = await fetch(`/ridb/api/v1/facilities/${permitId}/media?apikey=${RIDB_KEY}`)
-    if (!res.ok) {
-      if (isServerOrProxyFailure(res.status)) {
-        throw new Error('Unable to reach permit media service right now. Please try again shortly.')
-      }
-      return []
-    }
-    const data = await res.json()
-    return data.RECDATA || []
-  } catch (err) {
-    if (isUserFacingNetworkError(err)) throw err
-    throw new Error('Unable to reach permit media service right now. Please try again shortly.')
   }
 }
 
