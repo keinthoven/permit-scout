@@ -21,6 +21,9 @@
 // unless set) and the largest group allowed. The other backends publish their
 // group limits; see groupFit.js.
 //
+// `quotaUnitByZone` overrides `quotaUnit` for some zones, and `hiddenZones`
+// lists zones to leave out (both recgov only).
+//
 // `groupNote` is advice shown to groups of more than `over` people.
 //
 // `walkUp` (permitinyo only) is for permits whose is_walkup flag means the
@@ -119,6 +122,35 @@ export const PRESETS = [
     images: [
       'https://cdn.recreation.gov/public/2020/12/01/20/20/445857_31a1aca3-eff5-4127-8ff0-0df5b4a915ce_700.webp',
       'https://cdn.recreation.gov/public/2020/12/01/20/44/445857_bbc95bff-358c-4b11-85f9-b2a78b24d6ca_1440.webp',
+    ],
+  },
+  {
+    id: '445864',
+    name: 'King Range Wilderness Permits (Lost Coast)',
+    apiType: 'permitinyo',
+    groupNote: {
+      over: 3,
+      text: 'Each permit covers up to 3 people, and each person can hold one active permit at a time. Larger groups, up to 15, need several people to book. To see open days, set the group size to 3.',
+    },
+    images: [
+      'https://cdn.recreation.gov/public/2024/11/05/18/24/445864_aca169f7-a015-46ea-8f08-6bc41b5a57f3_1440.webp',
+    ],
+  },
+  {
+    id: '233273',
+    name: 'Enchantments Overnight Permits',
+    apiType: 'recgov',
+    // Four zones limit groups per day. The Core zone limits people.
+    quotaUnit: 'groups',
+    quotaUnitByZone: { 30: 'people' },
+    maxGroup: 8,
+    hiddenZones: ['2727', '2828'], // horse and pack stock, never any quota
+    images: [
+      'https://cdn.recreation.gov/public/2019/03/16/14/50/233273_a6026e5d-3d10-4553-b227-bbf35d745d00_1440.webp',
+      'https://cdn.recreation.gov/public/images/68574_700.webp',
+      'https://cdn.recreation.gov/public/images/68607_700.webp',
+      'https://cdn.recreation.gov/public/images/68618_700.webp',
+      'https://cdn.recreation.gov/public/images/68838_700.webp',
     ],
   },
   {

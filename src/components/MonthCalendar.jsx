@@ -95,19 +95,22 @@ export default function MonthCalendar({
             ›
           </button>
         </div>
-        <select
-          value={zoneId ?? ''}
-          onChange={(e) => onZoneChange(e.target.value || null)}
-          aria-label="Show in calendar"
-          className="w-full sm:w-64 h-10 px-3 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
-        >
-          <option value="">{allLabel}</option>
-          {zones.map((z) => (
-            <option key={z.id} value={z.id}>
-              {z.name}
-            </option>
-          ))}
-        </select>
+        {/* Nothing to choose when the permit has one entry point. */}
+        {days[0].zones.length > 1 && (
+          <select
+            value={zoneId ?? ''}
+            onChange={(e) => onZoneChange(e.target.value || null)}
+            aria-label="Show in calendar"
+            className="w-full sm:w-64 h-10 px-3 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent"
+          >
+            <option value="">{allLabel}</option>
+            {zones.map((z) => (
+              <option key={z.id} value={z.id}>
+                {z.name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {error && (
