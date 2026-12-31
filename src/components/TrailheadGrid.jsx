@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import TrailheadCard from './TrailheadCard'
 import ReleaseBanner from './ReleaseBanner'
 import LoadFailureNotice from './LoadFailureNotice'
+import MonthCalendar from './MonthCalendar'
+import { openDayCounts } from '../calendarDay'
 import { allowsGroup, groupAvailability } from '../groupFit'
 import { getPreset } from '../presets'
 
@@ -51,10 +53,14 @@ export default function TrailheadGrid({
   showFilters,
   retrying,
   onRetryFailed,
+  calendar,
 }) {
   const [search, setSearch] = useState('')
   const [showUnavailable, setShowUnavailable] = useState(false)
   const [showNotAllowed, setShowNotAllowed] = useState(false)
+  // The zone in the calendar, or null for the whole permit.
+  const [calendarZone, setCalendarZone] = useState(null)
+  const calendarRef = useRef(null)
 
   const imageUrls = useMemo(
     () =>
@@ -114,6 +120,26 @@ export default function TrailheadGrid({
     day: 'numeric',
   })
 
+  const { days, today } = calendar
+  const openDays = useMemo(() => openDayCounts(days, groupSize, today), [days, groupSize, today])
+  const calendarZones = useMemo(
+    () =>
+      zones
+        .filter((z) => allowsGroup(z, groupSize) || z.id === calendarZone)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [zones, groupSize, calendarZone]
+  )
+  const cardProps = {
+    groupSize,
+    permitId,
+    selectedDate,
+    openDays,
+    onShowMonth: (zoneId) => {
+      setCalendarZone(zoneId)
+      calendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    },
+  }
+
   // Recreation.gov resets the date in the link to today for permitinyo permits,
   // whatever parameters it is given.
   const linkLosesDate =
@@ -145,6 +171,20 @@ export default function TrailheadGrid({
           )}
         </div>
       </div>
+
+      {zones.length > 0 && (
+        <div ref={calendarRef} className="scroll-mt-20">
+          <MonthCalendar
+            {...calendar}
+            zones={calendarZones}
+            zoneId={calendarZone}
+            onZoneChange={setCalendarZone}
+            allLabel={`All ${noun}`}
+            groupSize={groupSize}
+            selectedDate={selectedDate}
+          />
+        </div>
+      )}
 
       {release && <ReleaseBanner release={release} permitId={permitId} />}
 
@@ -266,9 +306,7 @@ export default function TrailheadGrid({
                       <TrailheadCard
                         key={zone.id}
                         zone={zone}
-                        groupSize={groupSize}
-                        permitId={permitId}
-                        selectedDate={selectedDate}
+                        {...cardProps}
                         imageUrl={imageUrls.length > 0 ? imageUrls[i % imageUrls.length] : null}
                         gradientIndex={i}
                       />
@@ -284,9 +322,7 @@ export default function TrailheadGrid({
             <TrailheadCard
               key={zone.id}
               zone={zone}
-              groupSize={groupSize}
-              permitId={permitId}
-              selectedDate={selectedDate}
+              {...cardProps}
               imageUrl={imageUrls.length > 0 ? imageUrls[i % imageUrls.length] : null}
               gradientIndex={i}
             />
@@ -299,14 +335,14 @@ export default function TrailheadGrid({
         label={`unavailable ${unavailable.length === 1 ? singular(noun) : noun}`}
         open={showUnavailable}
         onToggle={() => setShowUnavailable((v) => !v)}
-        cardProps={{ groupSize, permitId, selectedDate }}
+        cardProps={cardProps}
       />
       <CollapsedZones
         zones={notAllowed}
         label={`${notAllowed.length === 1 ? `${singular(noun)} that doesn't` : `${noun} that don't`} take a group of ${groupSize}`}
         open={showNotAllowed}
         onToggle={() => setShowNotAllowed((v) => !v)}
-        cardProps={{ groupSize, permitId, selectedDate }}
+        cardProps={cardProps}
       />
     </div>
   )

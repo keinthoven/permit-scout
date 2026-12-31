@@ -102,7 +102,16 @@ function Badge({ zone, groupSize }) {
   )
 }
 
-export default function TrailheadCard({ zone, groupSize, permitId, selectedDate, imageUrl, gradientIndex }) {
+export default function TrailheadCard({
+  zone,
+  groupSize,
+  permitId,
+  selectedDate,
+  imageUrl,
+  gradientIndex,
+  openDays,
+  onShowMonth,
+}) {
   const {
     name,
     description,
@@ -132,6 +141,10 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
   const isBookable =
     !isNotAllowed &&
     (lotteryOpen || (!isUnavailable && !isNotReleased && !isFull && !isWalkUp && !isClosed && !isFailed))
+
+  const openCount = openDays.get(zone.id) ?? 0
+  const monthName = new Date(`${selectedDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long' })
+  const showsMonth = !isNotAllowed && !isClosed && !isFailed
 
   const apiDate = formatReleaseDate(releaseDate)
   // From the release rules when they apply, otherwise from Recreation.gov.
@@ -229,6 +242,17 @@ export default function TrailheadCard({ zone, groupSize, permitId, selectedDate,
 
         {/* CTA */}
         <div className="mt-auto pt-1">
+          {showsMonth && (
+            <button
+              onClick={() => onShowMonth(zone.id)}
+              aria-label={`See ${name} in the calendar`}
+              className="mb-2 text-sm font-medium text-green-700 hover:underline text-left"
+            >
+              {openCount > 0
+                ? `Open ${openCount} ${openCount === 1 ? 'day' : 'days'} in ${monthName}`
+                : `See ${monthName} calendar`}
+            </button>
+          )}
           <a
             href={ctaUrl}
             target="_blank"
