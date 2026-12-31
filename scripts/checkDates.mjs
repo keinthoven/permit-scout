@@ -8,7 +8,7 @@
 //   node scripts/checkDates.mjs save        rewrite the saved copy (run by hand)
 
 import { readFile, writeFile } from 'node:fs/promises'
-import { PERMITS, describe, findingsFor, fingerprint, permitsToCheck, readDates } from './dateCheck.js'
+import { PERMITS, dataUrl, describe, findingsFor, fingerprint, permitsToCheck, readDates } from './dateCheck.js'
 
 const SAVED = new URL('./saved-dates.json', import.meta.url)
 const env = process.env
@@ -19,12 +19,12 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 async function fetchDates(id) {
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(`https://www.recreation.gov/api/permitcontent/${id}`, {
+      const res = await fetch(dataUrl(id), {
         headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
         signal: AbortSignal.timeout(20000),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return readDates(await res.json())
+      return readDates(await res.json(), id)
     } catch (err) {
       if (attempt === 3) throw err
       await wait(attempt * 3000)
@@ -62,7 +62,8 @@ async function wakeClaude(kind, findings = []) {
   if (!env.CLAUDE_DATE_CHECK_CODE || !env.CLAUDE_DATE_CHECK_TASK) {
     throw new Error('The code or task ID for waking Claude is missing. See "Permit date checks" in the README.')
   }
-  const text = JSON.stringify({ kind, run_id: env.GITHUB_RUN_ID, date: today, findings }, null, 2)
+  const sources = findings.map((f) => dataUrl(f.id))
+  const text = JSON.stringify({ kind, run_id: env.GITHUB_RUN_ID, date: today, findings, sources }, null, 2)
   const url = `https://api.anthropic.com/v1/claude_code/routines/${env.CLAUDE_DATE_CHECK_TASK}/fire`
   const res = await fetch(url, {
     method: 'POST',

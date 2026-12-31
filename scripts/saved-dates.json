@@ -60,6 +60,58 @@
       "what": "Permits are required for overnight camping"
     }
   ],
+  "233359": [
+    {
+      "start": "",
+      "end": "",
+      "what": "3 month and 14-day windows. Sites release at 7AM Pacific Standard Time."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "COAST CAMP: 3 months = sites # 1, 4, 6, 8AB 10, 12, 13AB, 14."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "COAST CAMP: 14 days = sites # 2, 3, 5, 7, 9, 11."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "GLEN CAMP: 3 months = sites # 1, 2, 3, 5, 8, 11."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "GLEN CAMP: 14 days = sites # 4, 6, 7 9, 10, 12."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "SKY CAMP: 3 months = site # 2AB, 3, 6, 8, 9, 11."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "SKY CAMP: 14 days = site # 1, 4, 5, 7, 10, 12."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "WILDCAT CAMP: 3 months = sites # 1AB, 2AB, 3AB, 5, 7."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "WILDCAT CAMP: 14 days = sites # 4, 6, 8."
+    },
+    {
+      "start": "",
+      "end": "",
+      "what": "TOMALES BAY BOAT-IN PERMITS : All Boat in permits including Marshall Beach and Tomales Beach group permits are available at 3 months prior to arrival date."
+    }
+  ],
   "233396": [
     {
       "start": "Last Wednesday of January at 9:00am CT",

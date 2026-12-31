@@ -8,7 +8,7 @@ const announced = [{ start: 'April 6, 2027', end: '', what: 'On sale' }]
 
 group('date check', () => {
   it('covers every Recreation.gov permit in the app, with a saved copy of each', () => {
-    const inApp = AREAS.flatMap((a) => a.subLocations.map((s) => s.recGovId)).filter((id) => id && id !== '233359')
+    const inApp = AREAS.flatMap((a) => a.subLocations.map((s) => s.recGovId)).filter(Boolean)
     expect(Object.keys(PERMITS).sort()).toEqual([...new Set(inApp)].sort())
     expect(Object.keys(saved).sort()).toEqual(Object.keys(PERMITS).sort())
   })
@@ -16,6 +16,19 @@ group('date check', () => {
   it('refuses an answer that is not a listing', () => {
     expect(() => readDates({ error: 'busy' })).toThrow()
     expect(() => readDates({ payload: {} })).toThrow()
+  })
+
+  it('reads the Point Reyes booking windows', () => {
+    const read = (Facilities) => readDates({ campground: { facility_description_map: { Facilities } } }, '233359')
+    const listing = (days) => `<p><strong>BOOKING WINDOWS</strong></p><p>Release at 7AM.</p>
+      <p><strong>SKY CAMP</strong>&nbsp;</p><ul><li>${days} days = site # 1.\u00a0</li></ul>
+      <p><strong>More facility information:</strong></p><p>Not a rule.</p>`
+    expect(read(listing(14)).map((d) => d.what)).toEqual(['Release at 7AM.', 'SKY CAMP: 14 days = site # 1.'])
+    expect(diffDates(read(listing(14)), read(listing(7)))).toMatchObject({
+      removed: [{ what: 'SKY CAMP: 14 days = site # 1.' }],
+      added: [{ what: 'SKY CAMP: 7 days = site # 1.' }],
+    })
+    expect(() => read('<p>Rewritten</p>')).toThrow()
   })
 
   it('ignores order, spacing and markup', () => {

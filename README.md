@@ -43,7 +43,8 @@ reported once.
 - To test it, run the workflow by hand from the Actions tab. `test-ring` only
   checks the connection, and `pretend` sends a made-up change.
 - After changing a rule by hand, run `node scripts/checkDates.mjs save`.
-- Point Reyes and Havasupai aren't covered, because neither has a date list there.
+- Point Reyes has no date list, so the check compares its booking windows text.
+- Havasupai isn't covered, because it isn't sold on Recreation.gov.
 
 ## Checks and deploys
 

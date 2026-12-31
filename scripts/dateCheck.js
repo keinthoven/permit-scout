@@ -4,12 +4,12 @@
 import { createHash } from 'node:crypto'
 import { addDays, getRelease } from '../src/releaseRules.js'
 
-// Every Recreation.gov permit in the app. Point Reyes is a campground listing
-// and Havasupai is sold elsewhere, so neither has a date list to read.
+// Every Recreation.gov listing in the app. Havasupai is sold elsewhere.
 export const PERMITS = {
   233261: 'Desolation',
   233262: 'Inyo',
   233273: 'Enchantments',
+  233359: 'Point Reyes',
   233396: 'Boundary Waters',
   234652: 'Half Dome',
   445856: 'Hoover',
@@ -28,6 +28,18 @@ export const PERMITS = {
   4675343: 'Death Valley',
 }
 
+const POINT_REYES = '233359' // a campground, so its listing works differently
+
+export const dataUrl = (id) =>
+  id === POINT_REYES
+    ? `https://www.recreation.gov/api/camps/campgrounds/${id}`
+    : `https://www.recreation.gov/api/permitcontent/${id}`
+
+const pageUrl = (id) =>
+  id === POINT_REYES
+    ? `https://www.recreation.gov/camping/campgrounds/${id}`
+    : `https://www.recreation.gov/permits/${id}`
+
 // Permits with one big release a year, and a date list that names the year.
 const YEARLY = ['4675311', '234652', '233273', '4675318']
 const DAILY_BEFORE = 21 // days before the expected release to start daily checks
@@ -40,9 +52,30 @@ const clean = (text) =>
     .replace(/\s+/g, ' ')
     .trim()
 
+// Point Reyes has no date list, but describes its booking windows in text:
+// a paragraph per campground, then a bullet per window.
+export function readBookingWindows(json) {
+  const text = json?.campground?.facility_description_map?.Facilities ?? ''
+  const start = text.indexOf('BOOKING WINDOWS')
+  if (start < 0) throw new Error('The booking windows section is missing')
+  const end = text.indexOf('More facility information', start)
+  const section = text.slice(start, end < 0 ? start + 3000 : end)
+  let camp = ''
+  const lines = []
+  for (const [, tag, html] of section.matchAll(/<(p|li)\b[^>]*>(.*?)<\/\1>/gs)) {
+    const line = clean(html)
+    if (tag === 'li') lines.push(`${camp}: ${line}`)
+    else if (/^[A-Z ]+$/.test(line)) camp = line
+    else if (line) lines.push(line)
+  }
+  if (lines.length === 0) throw new Error('The booking windows section is empty')
+  return lines.map((what) => ({ start: '', end: '', what }))
+}
+
 // The listing's date list in a stable order. Throws if the answer isn't a
 // listing, so an error page never looks like "all dates removed".
-export function readDates(json) {
+export function readDates(json, id) {
+  if (id === POINT_REYES) return readBookingWindows(json)
   const payload = json?.payload
   if (!payload?.name) throw new Error('The answer is not a permit listing')
   return (payload.important_dates ?? [])
@@ -103,10 +136,10 @@ export function findingsFor(today, saved, live) {
 export const fingerprint = (finding) =>
   createHash('sha256').update(JSON.stringify(finding)).digest('hex').slice(0, 16)
 
-const dateLine = (d) => `${d.start}${d.end ? ` to ${d.end}` : ''}: ${d.what}`
+const dateLine = (d) => (d.start ? `${d.start}${d.end ? ` to ${d.end}` : ''}: ${d.what}` : d.what)
 
 export function describe(finding) {
-  const link = `https://www.recreation.gov/permits/${finding.id}`
+  const link = pageUrl(finding.id)
   if (finding.kind === 'overdue') {
     return `${finding.permit}: the ${finding.year} date was expected by ${finding.expected}, but the listing doesn't show it yet. ${link}`
   }
@@ -114,7 +147,7 @@ export function describe(finding) {
     return `${finding.permit}: the listing couldn't be read two checks in a row. ${link}`
   }
   return [
-    `${finding.permit}: the listing's dates changed. ${link}`,
+    `${finding.permit}: the listing changed. ${link}`,
     ...finding.removed.map((d) => `  - was: ${dateLine(d)}`),
     ...finding.added.map((d) => `  - now: ${dateLine(d)}`),
   ].join('\n')
