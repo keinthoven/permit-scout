@@ -35,7 +35,7 @@ export default function TrailheadGrid({
   const imageUrls = useMemo(
     () =>
       (facilityMedia || [])
-        .map((m) => m.URL || m.url)
+        .map((m) => m.url)
         .filter((url) => url && /\.(jpg|jpeg|png|webp)/i.test(url)),
     [facilityMedia]
   )

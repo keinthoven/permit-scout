@@ -17,11 +17,6 @@ export default defineConfig({
           'Accept-Language': 'en-US,en;q=0.9',
         },
       },
-      '/ridb': {
-        target: 'https://ridb.recreation.gov',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/ridb/, ''),
-      },
     },
   },
 })

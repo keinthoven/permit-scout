@@ -4,9 +4,7 @@ import TrailheadGrid from '../components/TrailheadGrid'
 import {
   extractPermitId,
   getPermitAvailability,
-  getPermitDetails,
-  getPermitDivisions,
-  getFacilityMedia,
+  getPermitInfo,
   getYosemiteContent,
   getYosemiteAvailability,
   getPermitItineraryContent,
@@ -101,14 +99,12 @@ export default function PermitCheckerPage() {
         })
         setActivePermitId(permitId)
       } else {
-        const [availability, details, divisions, media] = await Promise.all([
+        const [availability, info] = await Promise.all([
           getPermitAvailability(permitId, selectedDate),
-          getPermitDetails(permitId),
-          getPermitDivisions(permitId),
-          getFacilityMedia(permitId),
+          getPermitInfo(permitId),
         ])
 
-        const hasZones = divisions?.map && Object.keys(divisions.map).length > 0
+        const hasZones = info && Object.keys(info.zoneNames).length > 0
         if (!hasZones && !availability) {
           // The permit may exist on one of Recreation.gov's newer systems.
           const content = await getYosemiteContent(permitId)
@@ -116,7 +112,7 @@ export default function PermitCheckerPage() {
             setResults({ accessible: false, unsupported: true, permitId, permitName: content.name })
             return
           }
-          if (!details) {
+          if (!info) {
             setError('Permit not found. Double-check your permit ID.')
             return
           }
@@ -124,9 +120,9 @@ export default function PermitCheckerPage() {
 
         setResults({
           date: selectedDate,
-          ...applyRelease(availability ? normalizeRecgov(availability, divisions?.map, selectedDate) : [], permitId, selectedDate),
-          permitName: details?.FacilityName,
-          media: media || [],
+          ...applyRelease(availability ? normalizeRecgov(availability, info?.zoneNames, selectedDate) : [], permitId, selectedDate),
+          permitName: info?.name || preset?.name,
+          media: (preset?.images || info?.photos || []).map((url) => ({ url })),
           mapImage: preset?.mapImage || null,
           mapEmbed: preset?.mapEmbed || null,
           showFilters: false,
