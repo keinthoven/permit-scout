@@ -137,7 +137,7 @@ describe('campsites that failed to load', () => {
     applyRelease(normalizeRmnp(content, map, DATE), RMNP, DATE, new Date(now)).zones.map((z) => z.status)
 
   it('are kept apart from campsites with no quota', () => {
-    const quota = { quota_type_maps: { x: { [DATE]: { total: 2, remaining: 1 } } } }
+    const quota = { quota_type_maps: { ConstantQuotaUsageDaily: { [DATE]: { total: 2, remaining: 1 } } } }
     expect(statuses({ a: quota, b: empty, c: null }, '2027-04-01T12:00:00Z')).toEqual([
       'open',
       'no-quota',

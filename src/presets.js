@@ -13,6 +13,12 @@
 //   - 'permititinerary' — /api/permitcontent + per-division
 //                         /api/permititinerary (RMNP-style; one call per site)
 //
+// `quotaUnit` and `maxGroup` (recgov only) say what the quota counts ('people'
+// unless set) and the largest group allowed. The other backends publish their
+// group limits; see groupFit.js.
+//
+// `groupNote` is advice shown to groups of more than `over` people.
+//
 // `walkUp` (permitinyo only) is for permits whose is_walkup flag means the
 // permit is still issued in person. Don't add it elsewhere: Inyo, Hoover and
 // Yosemite set the same flag on dates that are simply full or unreleased.
@@ -23,6 +29,7 @@ export const PRESETS = [
     id: '233261',
     name: 'Desolation Wilderness Permit',
     apiType: 'recgov',
+    maxGroup: 12,
     mapEmbed: 'https://caltopo.com/m/4JC9',
     images: [
       'https://cdn.recreation.gov/public/2018/09/21/17/52/233261_6ccfa491-d2d6-4998-ae4a-58974fd9b327_700.webp',
@@ -38,6 +45,8 @@ export const PRESETS = [
     id: '4675311',
     name: 'Central Cascades Wilderness Overnight Permits',
     apiType: 'recgov',
+    quotaUnit: 'groups',
+    maxGroup: 12,
     mapEmbed: 'https://caltopo.com/m/097ATKF',
     // Mount Jefferson, the Three Sisters, and Elk Lake.
     images: [
@@ -127,6 +136,10 @@ export const PRESETS = [
     id: '4675320',
     name: 'Rocky Mountain National Park Wilderness Permits',
     apiType: 'permititinerary',
+    groupNote: {
+      over: 7,
+      text: 'Groups of 8 to 12 can book a group site. Any group over 7 can also split up and book individual sites at least 1 mile apart.',
+    },
     images: [
       'https://cdn.recreation.gov/public/2022/01/20/00/42/4675320_0b07a1ba-cf0d-4975-923e-458d91f009ee_700.webp',
       'https://cdn.recreation.gov/public/2022/01/20/00/43/4675320_46104080-7772-493a-b21d-5a7460043855_700.webp',
