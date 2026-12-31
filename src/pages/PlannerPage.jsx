@@ -1,15 +1,47 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import { AREAS, REGIONS } from '../areas'
-import AreaCard, { areaUrgency, URGENCY_RANK } from '../components/AreaCard'
+import { AREAS, PERMIT_TYPE_LABELS, REGIONS } from '../areas'
+import AreaCard, {
+  PERMIT_TYPE_STYLES,
+  REGION_GRADIENTS,
+  SeasonBarKey,
+  URGENCY_RANK,
+  areaUrgency,
+} from '../components/AreaCard'
 import {
   TODAY_STATUSES,
   TODAY_STYLES,
   bookableTodayByArea,
   compareToday,
 } from '../bookableToday'
-import { localToday } from '../bookingCalculator'
+import { computeBooking, localToday } from '../bookingCalculator'
+import { LABEL_ROWS, NO_FILTERS, countLabels, filterAreas } from '../plannerFilters'
 import PlannerFilters from '../components/PlannerFilters'
 import RegionMap from '../components/RegionMap'
+
+const PERMIT_TYPE_OPTIONS = Object.entries(PERMIT_TYPE_LABELS).map(([value, label]) => ({
+  value,
+  label,
+  style: PERMIT_TYPE_STYLES[value],
+}))
+
+const REGION_OPTIONS = REGIONS.map((region) => ({
+  value: region,
+  label: region,
+  style: `text-stone-800 bg-gradient-to-br ${REGION_GRADIENTS[region]}`,
+}))
+
+const TODAY_OPTIONS = TODAY_STATUSES.map((status) => ({
+  value: status,
+  label: TODAY_STYLES[status].label,
+  style: TODAY_STYLES[status].badge,
+}))
+
+const URGENCY_OPTIONS = [
+  { value: 'critical', label: 'Act now (≤ 7 days)', style: 'bg-rose-200 text-rose-900' },
+  { value: 'soon', label: 'Soon (≤ 30 days)', style: 'bg-amber-200 text-amber-900' },
+  { value: 'later', label: 'Later', style: 'bg-sky-200 text-sky-900' },
+  { value: 'open-now', label: 'Open now', style: 'bg-emerald-200 text-emerald-900' },
+]
 
 // The current time, refreshed when the hour changes. Permits open and close on
 // the hour, so a tab left open stays right.
@@ -29,10 +61,7 @@ export default function PlannerPage() {
   const now = useCurrentHour()
   const [sortBy, setSortBy] = useState('booking')
   const [tripDate, setTripDate] = useState('')
-  const [search, setSearch] = useState('')
-  const [stateFilter, setStateFilter] = useState('')
-  const [regionFilter, setRegionFilter] = useState('')
-  const [permitTypeFilter, setPermitTypeFilter] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
   const [highlightedAreaId, setHighlightedAreaId] = useState(null)
 
   const handleRegionClick = useCallback((areaId) => {
@@ -46,22 +75,31 @@ export default function PlannerPage() {
   const today = localToday(now)
   const todayByArea = useMemo(() => bookableTodayByArea(AREAS, now), [now])
 
+  // The booking labels that any of an area's permits has
+  const bookingOf = useCallback(
+    (area) =>
+      area.subLocations.map((sub) => {
+        if (!tripDate) return todayByArea[area.id].subs[sub.id].status
+        const { status, urgency } = computeBooking(sub, tripDate)
+        return status === 'open-now' ? status : urgency
+      }),
+    [tripDate, todayByArea]
+  )
+
   // Kept apart from sorting, because the map re-centers when this list changes
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase()
-    return AREAS.filter((area) => {
-      if (stateFilter && area.state !== stateFilter) return false
-      if (regionFilter && area.region !== regionFilter) return false
-      if (permitTypeFilter && area.permitType !== permitTypeFilter) return false
-      if (q) {
-        const haystack = [area.name, area.state, area.region, area.managing, ...(area.tags ?? [])]
-          .join(' ')
-          .toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-      return true
-    })
-  }, [search, stateFilter, regionFilter, permitTypeFilter])
+  const filtered = useMemo(() => filterAreas(AREAS, filters, bookingOf), [filters, bookingOf])
+
+  const rows = useMemo(() => {
+    const [type, region, booking] = LABEL_ROWS.map((key) => ({
+      key,
+      counts: countLabels(AREAS, filters, key, bookingOf),
+    }))
+    return [
+      { ...booking, title: tripDate ? 'Booking urgency' : 'Booking today', options: tripDate ? URGENCY_OPTIONS : TODAY_OPTIONS },
+      { ...region, title: 'Region', options: REGION_OPTIONS },
+      { ...type, title: 'Permit type', options: PERMIT_TYPE_OPTIONS },
+    ]
+  }, [filters, bookingOf, tripDate])
 
   // Cards in display order, as one untitled group or one group per region
   const groups = useMemo(() => {
@@ -83,14 +121,15 @@ export default function PlannerPage() {
     })).filter((g) => g.areas.length > 0)
   }, [filtered, tripDate, sortBy, todayByArea])
 
-  const activeFilterCount =
-    [stateFilter, regionFilter, permitTypeFilter, search].filter(Boolean).length
+  // The booking labels differ with and without a trip date
+  function changeTripDate(date) {
+    if (Boolean(date) !== Boolean(tripDate)) setFilters((f) => ({ ...f, booking: [] }))
+    setTripDate(date)
+  }
 
-  function clearFilters() {
-    setSearch('')
-    setStateFilter('')
-    setRegionFilter('')
-    setPermitTypeFilter('')
+  function clearAll() {
+    setFilters(NO_FILTERS)
+    setTripDate('')
   }
 
   return (
@@ -103,55 +142,16 @@ export default function PlannerPage() {
         </p>
       </div>
 
-      {/* Soft sage hero with target trip date input */}
-      <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-5 mb-5">
-        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-          <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wide text-emerald-700 mb-1.5">
-              Target trip date (optional)
-            </label>
-            <input
-              type="date"
-              value={tripDate}
-              min={today}
-              onChange={(e) => setTripDate(e.target.value)}
-              className="w-full sm:w-64 h-[40px] px-3 text-sm border border-emerald-200 bg-white rounded-xl text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent"
-            />
-          </div>
-          {tripDate && (
-            <button
-              onClick={() => setTripDate('')}
-              className="h-[40px] px-4 rounded-xl text-sm font-medium text-emerald-800 bg-white border border-emerald-200 hover:bg-emerald-100 transition-colors"
-            >
-              Clear date
-            </button>
-          )}
-        </div>
-        {tripDate && (
-          <p className="mt-3 text-xs text-emerald-800">
-            Booking dates for{' '}
-            <span className="font-semibold">
-              {new Date(tripDate + 'T12:00:00').toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              })}
-            </span>
-            .
-          </p>
-        )}
-      </div>
-
       <PlannerFilters
-        search={search}
-        onSearch={setSearch}
-        state={stateFilter}
-        onState={setStateFilter}
-        region={regionFilter}
-        onRegion={setRegionFilter}
-        permitType={permitTypeFilter}
-        onPermitType={setPermitTypeFilter}
+        filters={filters}
+        onChange={setFilters}
+        tripDate={tripDate}
+        minDate={today}
+        onTripDate={changeTripDate}
+        onClear={clearAll}
+        rows={rows}
+        shown={filtered.length}
+        total={AREAS.length}
       />
 
       {/* Interactive region map — click a shaded region to scroll to its card */}
@@ -168,27 +168,12 @@ export default function PlannerPage() {
         </p>
       </div>
 
-      {/* Results header */}
-      <div className="mt-6 mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-stone-500">
-          Showing <span className="font-semibold text-stone-700">{filtered.length}</span> of{' '}
-          {AREAS.length} areas
-          {activeFilterCount > 0 && (
-            <span className="text-stone-400">
-              {' · '}
-              {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active
-            </span>
-          )}
+          <span className="font-semibold text-stone-700">{filtered.length}</span>{' '}
+          {filtered.length === 1 ? 'area' : 'areas'}
         </p>
-        {activeFilterCount > 0 && (
-          <button
-            onClick={clearFilters}
-            className="text-sm text-green-700 hover:text-green-900 font-medium underline underline-offset-2"
-          >
-            Clear filters
-          </button>
-        )}
-        <label className="sm:ml-auto flex items-center gap-2 text-sm text-stone-500">
+        <label className="flex items-center gap-2 text-sm text-stone-500">
           Sort by
           <select
             value={sortBy}
@@ -204,88 +189,11 @@ export default function PlannerPage() {
         </label>
       </div>
 
-      {/* Color legend */}
-      <div className="mb-5 bg-white border border-stone-200 rounded-xl p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 mb-3">
-          Color guide
-        </p>
-        <div className="flex flex-col gap-2.5">
-          {/* Permit type — top-right badge on each card */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-stone-500 font-medium w-32 shrink-0">
-              Permit type
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-sky-100 text-sky-800">
-              Quota
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">
-              Lottery
-            </span>
-            <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800">
-              Walk-up / Self-Issue
-            </span>
-          </div>
-
-          {/* Region — pastel gradient on the card header */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-stone-500 font-medium w-32 shrink-0">
-              Card header (region)
-            </span>
-            {[
-              ['Sierra Nevada', 'from-emerald-100 to-teal-200'],
-              ['Bay Area / Coast', 'from-cyan-100 to-sky-200'],
-              ['Northern California', 'from-orange-100 to-rose-200'],
-              ['Pacific Northwest', 'from-green-100 to-emerald-200'],
-              ['Rocky Mountains', 'from-slate-100 to-blue-200'],
-              ['Southwest', 'from-amber-100 to-orange-200'],
-              ['Midwest', 'from-teal-100 to-cyan-200'],
-              ['Northern Rockies', 'from-stone-100 to-amber-100'],
-            ].map(([label, gradient]) => (
-              <span
-                key={label}
-                className={`px-2 py-0.5 rounded-full font-semibold text-stone-800 bg-gradient-to-br ${gradient}`}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-
-          {/* Status, or urgency for a trip date — booking rows + map polygons */}
-          {tripDate ? (
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-stone-500 font-medium w-32 shrink-0">
-                Booking urgency
-              </span>
-              <span className="px-2 py-0.5 rounded-full font-semibold bg-rose-200 text-rose-900">
-                Act now (≤ 7 days)
-              </span>
-              <span className="px-2 py-0.5 rounded-full font-semibold bg-amber-200 text-amber-900">
-                Soon (≤ 30 days)
-              </span>
-              <span className="px-2 py-0.5 rounded-full font-semibold bg-sky-200 text-sky-900">
-                Later
-              </span>
-              <span className="px-2 py-0.5 rounded-full font-semibold bg-emerald-200 text-emerald-900">
-                Open now
-              </span>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-stone-500 font-medium w-32 shrink-0">
-                Booking today
-              </span>
-              {TODAY_STATUSES.map((status) => (
-                <span
-                  key={status}
-                  className={`px-2 py-0.5 rounded-full font-semibold ${TODAY_STYLES[status].badge}`}
-                >
-                  {TODAY_STYLES[status].label}
-                </span>
-              ))}
-            </div>
-          )}
+      {!tripDate && (
+        <div className="mb-4">
+          <SeasonBarKey />
         </div>
-      </div>
+      )}
 
       {/* Area grid */}
       {filtered.length > 0 ? (
@@ -323,7 +231,7 @@ export default function PlannerPage() {
           <p className="text-4xl mb-3">🔍</p>
           <p className="font-medium text-stone-500">No areas match your filters.</p>
           <button
-            onClick={clearFilters}
+            onClick={clearAll}
             className="mt-3 text-sm text-green-700 hover:text-green-900 font-medium underline underline-offset-2"
           >
             Clear all filters

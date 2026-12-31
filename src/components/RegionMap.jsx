@@ -34,9 +34,13 @@ function shapeSize(feature) {
 }
 
 // Hook to fit the map bounds to all visible features when filters change.
+// Compares the ids themselves, so a refresh that changes nothing leaves the map
+// where the user moved it.
 function FitBounds({ visibleIds }) {
   const map = useMap()
+  const idKey = visibleIds.join(',')
   useEffect(() => {
+    const visibleIds = idKey ? idKey.split(',') : []
     if (!visibleIds.length) return
     const bounds = visibleIds
       .map((id) => shapes[id])
@@ -52,9 +56,14 @@ function FitBounds({ visibleIds }) {
         return acc
       }, [])
     if (bounds.length) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8, animate: true })
+      // Leaflet ignores a new zoom while one is still animating (250 ms), so
+      // wait it out. Quick taps on several filters then end in the right place.
+      const timer = setTimeout(() => {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8, animate: true })
+      }, 300)
+      return () => clearTimeout(timer)
     }
-  }, [visibleIds, map])
+  }, [idKey, map])
   return null
 }
 
