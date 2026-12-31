@@ -34,9 +34,13 @@ function shapeSize(feature) {
 }
 
 // Hook to fit the map bounds to all visible features when filters change.
+// Compares the ids themselves, so a refresh that changes nothing leaves the map
+// where the user moved it.
 function FitBounds({ visibleIds }) {
   const map = useMap()
+  const idKey = visibleIds.join(',')
   useEffect(() => {
+    const visibleIds = idKey ? idKey.split(',') : []
     if (!visibleIds.length) return
     const bounds = visibleIds
       .map((id) => shapes[id])
@@ -59,7 +63,7 @@ function FitBounds({ visibleIds }) {
       }, 300)
       return () => clearTimeout(timer)
     }
-  }, [visibleIds, map])
+  }, [idKey, map])
   return null
 }
 
