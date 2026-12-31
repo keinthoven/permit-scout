@@ -16,7 +16,7 @@
 // Fields any rule can have:
 //   season         entry dates the rule covers
 //   quotaSeason    dates with a quota, when permits can be booked outside them too.
-//                  Only draws the season bar
+//                  Only draws the season bar. Read it with quotaSeasonIn()
 //   offSeason      set only if dates outside the season can't be booked online
 //   offSeasonNote  shown in the Trip Planner for dates outside the season
 //   later          a second batch: { what, daysAhead, time, season? }
@@ -32,14 +32,13 @@ const ZONE_LABELS = { [PT]: 'PT', [MT]: 'MT', [CT]: 'CT', [MST]: 'MST' }
 
 export const RELEASE_RULES = {
   // Desolation. Outside quota season permits are unlimited but still open
-  // 6 months ahead, so there is no season limit here. The quota starts the
-  // Friday before Memorial Day, so its date changes each year.
+  // 6 months ahead, so there is no season limit here.
   233261: {
     type: 'months-ahead',
     months: 6,
     time: null,
     timezone: PT,
-    quotaSeason: { start: '05-28', end: '09-30' },
+    quotaSeason: { start: 'friday-before-memorial-day', end: '09-30' },
   },
   // Inyo NF
   233262: {
@@ -268,6 +267,13 @@ function firstWeekdayOf(year, month, weekday) {
 function lastWeekdayOf(year, month, weekday) {
   const last = new Date(Date.UTC(year, month, 0))
   return addDays(toYmd(last), -((last.getUTCDay() - weekday + 7) % 7))
+}
+
+// The quota season in one year, as { start, end } in MM-DD.
+export function quotaSeasonIn({ start, end }, year) {
+  if (start !== 'friday-before-memorial-day') return { start, end }
+  const memorialDay = lastWeekdayOf(year, 5, 1)
+  return { start: addDays(memorialDay, -3).slice(5), end }
 }
 
 export function daysUntil(ymd, timezone, now = new Date()) {

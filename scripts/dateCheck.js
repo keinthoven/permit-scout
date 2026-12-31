@@ -72,6 +72,15 @@ export function readBookingWindows(json) {
   return lines.map((what) => ({ start: '', end: '', what }))
 }
 
+// Some listings give their quota season only as text, like Desolation's "Friday
+// before Memorial Day to September 30".
+const MONTH = /January|February|March|April|May|June|July|August|September|October|November|December/
+const quotaSeasonText = (payload) =>
+  clean(payload.description?.quota_details)
+    .split(/(?<=\.)\s/)
+    .filter((line) => /quota season/i.test(line) && MONTH.test(line))
+    .map((what) => ({ start: '', end: '', what }))
+
 // The listing's date list in a stable order. Throws if the answer isn't a
 // listing, so an error page never looks like "all dates removed".
 export function readDates(json, id) {
@@ -80,6 +89,7 @@ export function readDates(json, id) {
   if (!payload?.name) throw new Error('The answer is not a permit listing')
   return (payload.important_dates ?? [])
     .map((d) => ({ start: clean(d.start_date), end: clean(d.end_date), what: clean(d.description) }))
+    .concat(quotaSeasonText(payload))
     .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
 }
 

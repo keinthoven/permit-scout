@@ -11,7 +11,7 @@
 //   timeline: the season bar, see timelineFor()
 //   sortDate: orders cards inside a group (next deadline or opening)
 
-import { RELEASE_RULES, addDays, clockIn, daysUntil, formatTime, getRelease } from './releaseRules'
+import { RELEASE_RULES, addDays, clockIn, daysUntil, formatTime, getRelease, quotaSeasonIn } from './releaseRules'
 import { localToday } from './bookingCalculator'
 
 export const TODAY_STATUSES = ['on-sale', 'lottery-open', 'not-yet', 'no-booking']
@@ -254,7 +254,11 @@ function timelineFor(today, rule, groups = []) {
       .map((r) => ({ from: Math.max(0, at(r.start)), to: Math.min(100, at(addDays(r.end, 1))) }))
       .filter((r) => r.to > r.from)
 
-  const season = rule?.quotaSeason ?? rule?.season
+  const seasonIn = (year) =>
+    rule?.quotaSeason ? quotaSeasonIn(rule.quotaSeason, year) : rule?.season
+  // The label names this year's season until it ends, then next year's.
+  const thisYear = seasonIn(startYear)
+  const season = thisYear && today.slice(5) > thisYear.end ? seasonIn(startYear + 1) : thisYear
   const seasonLabel = season
     ? `${rule.quotaSeason ? 'Quota' : 'Permit'} season: ${monthDay(season.start)} – ${monthDay(season.end)}`
     : rule
@@ -262,7 +266,7 @@ function timelineFor(today, rule, groups = []) {
       : ''
   const seasonSpans = () =>
     season
-      ? spans([startYear, startYear + 1].map((y) => ({ start: `${y}-${season.start}`, end: `${y}-${season.end}` })))
+      ? spans([startYear, startYear + 1].map((y) => ({ start: `${y}-${seasonIn(y).start}`, end: `${y}-${seasonIn(y).end}` })))
       : [{ from: 0, to: 100 }]
   const inPhase = (phase) => spans(groups.filter((g) => g.phase === phase))
   return {
